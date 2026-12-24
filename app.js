@@ -49,7 +49,7 @@ const I18N = {
     shortTitle: "Shorthand Mapping & Automatic Source Reuse",
     shortIntro: "Every component of a target image (registry, namespace, repository name, tag) has a deterministic default. Omit any field to inherit it directly from global flags or the copied source image.",
     thRule: "Rule Expression",
-    thResolved: "Resolved Target (<code>-r swr:cn-east-3 -n coinwive</code>)",
+    thResolved: "Resolved Target (<code>--registry swr:cn-east-3 --namespace ocisail</code>)",
     thInherited: "Inherited Automatically",
     inh1: "Registry, namespace, image name (<code>clickhouse</code>), and tag (<code>26.9</code>).",
     inh2: "Registry, namespace, and source tag (<code>4.4.0</code>); overrides image name only.",
@@ -67,7 +67,7 @@ const I18N = {
     aud4Title: "Retries, Fault Isolation & Disk Cleanup",
     aud4Body: "Transient registry timeouts retry automatically with backoff. Batch sync isolates per-image errors instead of panicking on image #1, and removes synced local layers after each push so GitHub Actions runners never run out of disk.",
     llmTitle: "AI Assistant Prompt Specification (llm.txt)",
-    llmIntro: "Give any AI coding assistant instant mastery over <code>docker-sync</code> flags, registry shorthands, and encrypted <code>gh</code> dispatch workflows.",
+    llmIntro: "Give any AI coding assistant instant mastery over <code>ocisail</code> flags, registry shorthands, and encrypted <code>gh</code> dispatch workflows.",
     copied: "Copied",
     copyFailed: "Copy failed",
     presetsCol2: "Canonical Domain",
@@ -123,7 +123,7 @@ const I18N = {
     shortTitle: "简写映射语法与源镜像属性自动复用",
     shortIntro: "目标镜像的四个组成部分（域名、命名空间、镜像名、Tag）均支持确定性回退：省略任意字段即可自动复用全局配置或被复制源镜像的同名属性。",
     thRule: "规则表达式",
-    thResolved: "解析结果（全局 <code>-r swr:cn-east-3 -n coinwive</code>）",
+    thResolved: "解析结果（全局 <code>--registry swr:cn-east-3 --namespace ocisail</code>）",
     thInherited: "自动复用的属性",
     inh1: "完全复用全局域名、命名空间，以及源镜像名 <code>clickhouse</code> 与 Tag <code>26.9</code>。",
     inh2: "复用域名、命名空间与源 Tag <code>4.4.0</code>；仅覆盖目标镜像名为 <code>kafka</code>。",
@@ -155,7 +155,7 @@ let currentLang = (() => {
   const urlLang = new URLSearchParams(window.location.search).get("lang");
   if (urlLang === "zh" || urlLang === "en") return urlLang;
   try {
-    const saved = localStorage.getItem("docker-sync-lang");
+    const saved = localStorage.getItem("ocisail-lang");
     if (saved === "zh" || saved === "en") return saved;
   } catch {}
   return navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
@@ -489,8 +489,8 @@ function updateStudio() {
   ].filter(Boolean);
 
   elOutGh.textContent = [
-    `printf '%s' "$REGISTRY_PASSWORD" | docker-sync dispatch \\`,
-    `  -R coinwive/docker-sync \\`,
+    `printf '%s' "$REGISTRY_PASSWORD" | ocisail dispatch \\`,
+    `  --github-repo ocisail/ocisail \\`,
     ...commonFlags.map((f) => `${f} \\`),
     `  --username ${shellQuote(username)} \\`,
     `  --password-stdin \\`,
@@ -498,7 +498,7 @@ function updateStudio() {
   ].join("\n");
 
   elOutCli.textContent = [
-    `printf '%s' "$REGISTRY_PASSWORD" | docker-sync sync \\`,
+    `printf '%s' "$REGISTRY_PASSWORD" | ocisail sync \\`,
     ...commonFlags.map((f) => `${f} \\`),
     `  --username ${shellQuote(username)} \\`,
     `  --password-stdin \\`,
@@ -506,7 +506,7 @@ function updateStudio() {
   ].join("\n");
 
   elOutFile.textContent = [
-    `# images.txt (run with: docker-sync -r ${regArg}${nsTrim ? ` -n ${shellQuote(nsTrim)}` : ""})`,
+    `# images.txt (run with: ocisail --registry ${regArg}${nsTrim ? ` --namespace ${shellQuote(nsTrim)}` : ""})`,
     ...lines,
   ].join("\n");
 
@@ -730,7 +730,7 @@ function applyLanguage(lang) {
 btnLang.addEventListener("click", () => {
   const next = currentLang === "zh" ? "en" : "zh";
   try {
-    localStorage.setItem("docker-sync-lang", next);
+    localStorage.setItem("ocisail-lang", next);
   } catch {}
   applyLanguage(next);
 });
@@ -745,7 +745,7 @@ async function loadLlmTxt() {
       return;
     }
   } catch {}
-  codeEl.textContent = "# See /llm.txt in coinwive/docker-sync or coinwive/docker-sync-site";
+  codeEl.textContent = "# See /llm.txt in ocisail/ocisail or ocisail/ocisail.github.io";
 }
 
 applyLanguage(currentLang);
