@@ -4,225 +4,511 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f7fb">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090e18">
   <script>
     try {
-      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+      const savedScheme = localStorage.getItem("color-scheme");
+      if (savedScheme === "light" || savedScheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
     } catch {}
   </script>
   <title>ocisail — Universal Multi-Arch OCI Container Image Synchronizer</title>
-  <meta name="description" content="Zero-dependency Rust CLI and GitHub Actions engine to synchronize multi-architecture Docker and OCI images to Docker Hub, GHCR, Harbor, ACR, SWR, ECR, and any registry with shorthand mappings and encrypted gh CLI dispatch.">
+  <meta name="description" content="Zero-dependency Rust CLI and GitHub Actions engine to synchronize multi-architecture OCI container images across Docker Hub, GHCR, Quay, Harbor, Alibaba Cloud ACR, Huawei Cloud SWR, AWS ECR, and private registries with encrypted gh CLI dispatch.">
+  <link rel="canonical" href="https://ocisail.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ocisail">
+  <meta property="og:title" content="ocisail — Universal Multi-Arch OCI Container Image Synchronizer">
+  <meta property="og:description" content="Switch target registries from your terminal via encrypted gh dispatch or structured GitHub Actions inputs. Pure Rust std, adaptive amd64/arm64 sync, and smart shorthand reuse.">
+  <meta property="og:url" content="https://ocisail.github.io/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ocisail — Universal Multi-Arch OCI Container Image Synchronizer">
+  <meta name="twitter:description" content="Zero-dependency Rust CLI and GitHub Actions engine for multi-arch OCI container image synchronization.">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <header class="site-header">
+  <a class="skip-link" href="#main-content" data-i18n="skipLink">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
     <div class="header-inner">
-      <a class="brand" href="#top">
-        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect x="2" y="4" width="28" height="24" rx="4" fill="#182635"/>
-          <path d="M8 11h10m0 0-3-3m3 3-3 3" stroke="#F4A261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M24 21H14m0 0 3-3m-3 3 3 3" stroke="#63C7D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <a class="brand" href="#top" aria-label="ocisail home">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0b1322"/>
+          <rect x="1" y="1" width="30" height="30" rx="6" stroke="#38bdf8" stroke-opacity="0.35"/>
+          <path d="M9 22h14l-2 3H11l-2-3Z" fill="#38bdf8"/>
+          <path d="M15.5 7v12.5H9.5L15.5 7Z" fill="#f8fafc"/>
+          <path d="M17.5 10.5 23.5 19.5h-6V10.5Z" fill="#f59e0b"/>
         </svg>
-        <span>ocisail</span>
+        <span class="brand-name">ocisail</span>
         <span class="brand-version">v0.2.0</span>
       </a>
 
-      <nav class="nav-controls" aria-label="Primary navigation">
-        <a class="nav-link" href="#presets" data-i18n="navPresets">Registries</a>
-        <a class="nav-link" href="#shorthands" data-i18n="navShorthands">Shorthands</a>
-        <a class="nav-link" href="#audit" data-i18n="navAudit">Architecture</a>
-        <a class="nav-link" href="#llm" data-i18n="navLlm">llm.txt</a>
-        <button type="button" class="control-btn" id="lang-toggle" aria-label="Switch language to Chinese">中文</button>
-        <button type="button" class="control-btn" id="theme-toggle" aria-label="Toggle color theme">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <button
+          class="menu-button"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="toggle"
+          aria-controls="site-menu"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"/>
           </svg>
-          <span id="theme-label" data-i18n="themeAuto">Theme</span>
+          <span data-i18n="menuLabel">Menu</span>
         </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a class="nav-link" href="#builder" data-nav="builder" data-i18n="navBuilder">Builder</a></li>
+          <li><a class="nav-link" href="#capabilities" data-nav="capabilities" data-i18n="navCapabilities">Capabilities</a></li>
+          <li><a class="nav-link" href="#presets" data-nav="presets" data-i18n="navPresets">Registries</a></li>
+          <li><a class="nav-link" href="#shorthands" data-nav="shorthands" data-i18n="navShorthands">Shorthands</a></li>
+          <li><a class="nav-link" href="#architecture" data-nav="architecture" data-i18n="navArchitecture">Architecture</a></li>
+          <li><a class="nav-link" href="#llm" data-nav="llm" data-i18n="navLlm">llm.txt</a></li>
+          <li class="nav-divider" aria-hidden="true"></li>
+          <li class="nav-actions">
+            <a class="nav-repo-btn" href="https://github.com/ocisail/ocisail" target="_blank" rel="noopener noreferrer" aria-label="Open ocisail on GitHub">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+                <path d="M9 18c-4.51 2-5-2-7-2"/>
+              </svg>
+              <span>GitHub</span>
+            </a>
+            <button type="button" class="control-btn" id="lang-toggle" aria-label="Switch language to Chinese">中文</button>
+            <button type="button" class="control-btn icon-only" id="theme-toggle" aria-label="Toggle color theme" title="Toggle theme">
+              <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+              </svg>
+              <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+              </svg>
+            </button>
+          </li>
+        </ul>
       </nav>
     </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
   </header>
 
-  <main class="main-shell" id="top">
-    <section class="hero-split">
-      <div>
-        <h1 class="hero-title" data-i18n="heroTitle">Sync multi-arch container images to any registry without editing GitHub Secrets by hand.</h1>
-        <p class="hero-lead" data-i18n="heroLead">A zero-dependency Rust CLI and GitHub Actions engine for Docker Hub, GHCR, Quay, Harbor, Alibaba Cloud ACR, Huawei Cloud SWR, AWS ECR, and private registries. Specify normalized domain, namespace, repository, and tag—or omit redundant parts to inherit directly from the source image.</p>
+  <main id="main-content">
+    <!-- Hero Band -->
+    <section class="hero-band" id="top">
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title" data-i18n="heroTitle">Sail multi-arch container images to any OCI registry in one command.</h1>
+          <p class="hero-lead" data-i18n="heroLead">A zero-dependency Rust CLI and GitHub Actions engine for Docker Hub, GHCR, Quay, Harbor, Alibaba Cloud ACR, Huawei Cloud SWR, AWS ECR, and private registries. Switch targets via encrypted <code>gh</code> dispatch or structured workflow inputs, and omit redundant fields to inherit source names and tags automatically.</p>
 
-        <div class="cta-row">
-          <a class="btn-primary" href="https://github.com/ocisail/ocisail" target="_blank" rel="noopener">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
-              <path d="M9 18c-4.51 2-5-2-7-2"/>
-            </svg>
-            <span data-i18n="ctaGithub">GitHub Repository</span>
-          </a>
-          <a class="btn-secondary" href="./llm.txt" target="_blank" rel="noopener">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <path d="M14 2v6h6M8 13h8M8 17h5"/>
-            </svg>
-            <span data-i18n="ctaLlm">Open llm.txt</span>
-          </a>
+          <div class="cta-row">
+            <a class="btn-primary" href="#builder">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m8 9 3 3-3 3"/>
+                <path d="M13 15h3"/>
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+              </svg>
+              <span data-i18n="ctaBuilder">Open Command Builder</span>
+            </a>
+            <a class="btn-secondary" href="https://github.com/ocisail/ocisail" target="_blank" rel="noopener noreferrer">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+                <path d="M9 18c-4.51 2-5-2-7-2"/>
+              </svg>
+              <span data-i18n="ctaGithub">View on GitHub</span>
+            </a>
+            <a class="btn-ghost" href="./llm.txt" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6M8 13h8M8 17h5"/>
+              </svg>
+              <span data-i18n="ctaLlm">AI Prompt (llm.txt)</span>
+            </a>
+          </div>
+
+          <dl class="hero-metrics" aria-label="Core technical specifications">
+            <div>
+              <dt data-i18n="specDepsKey">Dependencies</dt>
+              <dd data-i18n="specDepsVal">0 external crates (Rust 2024 std)</dd>
+            </div>
+            <div>
+              <dt data-i18n="specArchKey">Manifest Engine</dt>
+              <dd data-i18n="specArchVal">Adaptive amd64 / arm64 + --amend</dd>
+            </div>
+            <div>
+              <dt data-i18n="specSecKey">Secret Transport</dt>
+              <dd data-i18n="specSecVal">Client-encrypted gh secret set + stdin</dd>
+            </div>
+          </dl>
         </div>
 
-        <dl class="spec-ledger">
-          <div class="spec-row">
-            <dt data-i18n="fact1Key">Zero-UI Dispatch</dt>
-            <dd data-i18n="fact1Val">Encrypt credentials client-side via <code>gh secret set</code> and trigger <code>sync.yml</code> in one command—safe even on public repositories.</dd>
+        <!-- Live Interactive Telemetry Pipeline Schematic -->
+        <aside class="telemetry-console" aria-labelledby="telemetry-title">
+          <div class="console-header">
+            <div class="console-title-group">
+              <span class="signal-dot" aria-hidden="true"></span>
+              <h2 class="console-title" id="telemetry-title" data-i18n="telemetryTitle">Live Sync Pipeline</h2>
+            </div>
+            <button type="button" class="console-motion-btn" id="motion-toggle" aria-label="Pause pipeline animation">
+              <svg class="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M9 5v14M15 5v14"/>
+              </svg>
+              <svg class="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6,4 20,12 6,20"/>
+              </svg>
+              <span id="motion-label" data-i18n="motionPause">Pause</span>
+            </button>
           </div>
-          <div class="spec-row">
-            <dt data-i18n="fact2Key">Adaptive Multi-Arch</dt>
-            <dd data-i18n="fact2Val">Inspects upstream OCI manifests automatically. Merges multi-arch lists idempotently (<code>--amend</code>) and never crashes on single-arch images.</dd>
+
+          <div class="pipeline-body">
+            <div class="pipe-node pipe-source">
+              <div class="node-head">
+                <span class="node-role" data-i18n="pipeSourceRole">Upstream Source</span>
+                <span class="node-tag mono" id="pipe-source-host">registry.k8s.io</span>
+              </div>
+              <div class="node-value mono" id="pipe-source-ref">registry.k8s.io/kubectl:v1.32.0</div>
+            </div>
+
+            <div class="pipe-connector" aria-hidden="true">
+              <span class="connector-track">
+                <span class="connector-pulse"></span>
+              </span>
+              <span class="connector-meta mono" id="pipe-inspect-label">manifest inspect --verbose</span>
+            </div>
+
+            <div class="pipe-node pipe-engine">
+              <div class="node-head">
+                <span class="node-role" data-i18n="pipeEngineRole">ocisail v0.2 Engine</span>
+                <span class="node-tag mono" id="pipe-naming-badge">naming: leaf</span>
+              </div>
+              <div class="lane-grid">
+                <div class="lane-item">
+                  <span class="lane-arch mono">linux/amd64</span>
+                  <span class="lane-bar" aria-hidden="true"><span class="lane-fill"></span></span>
+                  <span class="lane-state" data-i18n="laneProbe">probe &amp; push</span>
+                </div>
+                <div class="lane-item">
+                  <span class="lane-arch mono">linux/arm64</span>
+                  <span class="lane-bar" aria-hidden="true"><span class="lane-fill lane-fill-alt"></span></span>
+                  <span class="lane-state" data-i18n="laneAmend">manifest --amend</span>
+                </div>
+              </div>
+              <div class="engine-footer">
+                <span class="engine-chip mono" id="pipe-profile-chip">profile: ALIYUN</span>
+                <span class="engine-chip mono" data-i18n="engineStdin">password-stdin</span>
+                <span class="engine-chip mono" data-i18n="engineCleanup">auto-cleanup</span>
+              </div>
+            </div>
+
+            <div class="pipe-connector" aria-hidden="true">
+              <span class="connector-track">
+                <span class="connector-pulse connector-pulse-amber"></span>
+              </span>
+              <span class="connector-meta mono" id="pipe-encrypt-label">gh secret set -&gt; sync.yml</span>
+            </div>
+
+            <div class="pipe-node pipe-target" id="pipe-target-node">
+              <div class="node-head">
+                <span class="node-role" data-i18n="pipeTargetRole">Canonical Target</span>
+                <span class="node-status" id="pipe-status-badge" data-i18n="pillValid">OCI Validated</span>
+              </div>
+              <div class="node-value mono" id="pipe-target-ref">registry.cn-shanghai.aliyuncs.com/online/kubectl:v1.32.0</div>
+              <div class="node-reused mono" id="pipe-meta-line">domain: registry.cn-shanghai.aliyuncs.com · ns: online</div>
+            </div>
           </div>
-          <div class="spec-row">
-            <dt data-i18n="fact3Key">Pure Rust std</dt>
-            <dd data-i18n="fact3Val">Zero third-party crates in <code>Cargo.toml</code>. Compiles in under a second in CI with automatic retries and runner disk cleanup.</dd>
-          </div>
-        </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Quick Strip -->
+    <section class="shell quickstrip-section" aria-label="Quick start commands">
+      <div class="quickstrip">
+        <div class="quickstrip-tabs" role="group" aria-label="Quick command mode">
+          <button type="button" class="quick-tab" data-quick="dispatch" aria-pressed="true" data-i18n="quickDispatch">gh Dispatch</button>
+          <button type="button" class="quick-tab" data-quick="plan" aria-pressed="false" data-i18n="quickPlan">Dry-Run Plan</button>
+          <button type="button" class="quick-tab" data-quick="install" aria-pressed="false" data-i18n="quickInstall">Cargo Install</button>
+        </div>
+        <div class="quickstrip-code">
+          <pre><code id="quick-cmd-out">ocisail dispatch --github-repo ocisail/ocisail --registry acr:cn-shanghai --namespace online --naming leaf --profile ALIYUN --watch registry.k8s.io/kubectl:v1.32.0</code></pre>
+          <span class="copy-anchor">
+            <button type="button" class="copy-button" command="--copy" commandfor="quick-cmd-out" aria-label="Copy quick command">
+              <svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <span class="copy-tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Width Interactive Command & Mapping Builder -->
+    <section class="shell section-block reveal-on-scroll" id="builder" aria-labelledby="builder-title">
+      <div class="section-head">
+        <div>
+          <h2 id="builder-title" data-i18n="builderTitle">Interactive Target &amp; Dispatch Builder</h2>
+          <p class="section-lead" data-i18n="builderLead">Mirroring the exact Rust OCI parser from <code>src/reference.rs</code>. Pick a registry preset, tweak any target field or inline shorthand, inspect live validation, and copy ready-to-run commands with readable long flags.</p>
+        </div>
+        <span class="status-pill" id="validation-pill" data-i18n="pillValid">OCI Validated</span>
       </div>
 
-      <!-- Interactive Live Builder -->
-      <div class="studio-frame" aria-labelledby="studio-title">
-        <div class="studio-bar">
-          <h2 class="studio-heading" id="studio-title" data-i18n="studioTitle">Interactive Target &amp; Dispatch Builder</h2>
-          <span class="status-pill" id="validation-pill" data-i18n="pillValid">OCI Validated</span>
+      <div class="studio-shell">
+        <div class="studio-toolbar">
+          <div class="preset-strip" role="group" aria-label="Registry presets">
+            <button type="button" class="preset-chip" data-preset="acr:cn-shanghai" data-ns="online" data-naming="leaf" data-profile="ALIYUN" data-images="registry.k8s.io/kubectl:v1.32.0&#10;apache/kafka:4.4.0 => kafka" aria-pressed="true">acr:cn-shanghai</button>
+            <button type="button" class="preset-chip" data-preset="dockerhub" data-ns="ocisail" data-naming="leaf" data-profile="DOCKERHUB" data-images="clickhouse:26.9&#10;apache/kafka:4.4.0" aria-pressed="false">dockerhub</button>
+            <button type="button" class="preset-chip" data-preset="ghcr" data-ns="ocisail" data-naming="preserve" data-profile="GHCR" data-images="ghcr.io/oryd/hydra:v2.3.0&#10;apache/kafka:4.4.0 => infra/kafka:4.4.0" aria-pressed="false">ghcr</button>
+            <button type="button" class="preset-chip" data-preset="swr:cn-east-3" data-ns="prod-org" data-naming="auto" data-profile="HUAWEI" data-images="clickhouse:26.9&#10;apache/kafka:4.4.0 => :4.4.0-prod" aria-pressed="false">swr:cn-east-3</button>
+            <button type="button" class="preset-chip" data-preset="harbor.company.com:8443" data-ns="platform/infra" data-naming="preserve" data-profile="HARBOR" data-images="apache/kafka:4.4.0 => :4.4.0-verified" aria-pressed="false">harbor:8443</button>
+          </div>
+
+          <label class="flag-switch">
+            <input type="checkbox" id="toggle-long-flags" checked>
+            <span data-i18n="lblLongFlags">Readable long flags</span>
+          </label>
         </div>
 
-        <div class="studio-body">
-          <div class="preset-strip" role="group" aria-label="Registry presets">
-            <button type="button" class="preset-chip" data-preset="dockerhub" data-ns="ocisail" data-naming="leaf" aria-pressed="true">dockerhub</button>
-            <button type="button" class="preset-chip" data-preset="ghcr" data-ns="ocisail" data-naming="preserve" aria-pressed="false">ghcr</button>
-            <button type="button" class="preset-chip" data-preset="swr:cn-east-3" data-ns="prod-org" data-naming="auto" aria-pressed="false">swr:cn-east-3</button>
-            <button type="button" class="preset-chip" data-preset="acr:cn-shanghai" data-ns="online" data-naming="leaf" aria-pressed="false">acr:cn-shanghai</button>
-            <button type="button" class="preset-chip" data-preset="harbor.company.com:8443" data-ns="infra" data-naming="preserve" aria-pressed="false">harbor:8443</button>
+        <div class="studio-split">
+          <div class="studio-inputs">
+            <div class="field-grid">
+              <div class="field">
+                <label for="in-registry" data-i18n="lblRegistry">Registry Domain / Preset</label>
+                <input id="in-registry" type="text" value="acr:cn-shanghai" spellcheck="false" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="in-namespace" data-i18n="lblNamespace">Namespace / Org</label>
+                <input id="in-namespace" type="text" value="online" spellcheck="false" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="in-naming" data-i18n="lblNaming">Path Naming Strategy</label>
+                <select id="in-naming">
+                  <option value="leaf">leaf (apache/kafka -&gt; kafka)</option>
+                  <option value="auto">auto / flatten (apache-kafka)</option>
+                  <option value="preserve">preserve (apache/kafka)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="in-profile" data-i18n="lblProfile">GitHub Secret Profile</label>
+                <select id="in-profile">
+                  <option value="ALIYUN" selected>ALIYUN (ALIYUN_*)</option>
+                  <option value="DEFAULT">DEFAULT (REGISTRY_*)</option>
+                  <option value="DOCKERHUB">DOCKERHUB (DOCKERHUB_*)</option>
+                  <option value="GHCR">GHCR (GHCR_*)</option>
+                  <option value="HUAWEI">HUAWEI (HUAWEI_*)</option>
+                  <option value="HARBOR">HARBOR (HARBOR_*)</option>
+                  <option value="CUSTOM">CUSTOM (CUSTOM_*)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="in-repo" data-i18n="lblRepo">Image Name Override (Optional)</label>
+                <input id="in-repo" type="text" placeholder="Empty = reuse source image" data-i18n-placeholder="phReuseRepo" spellcheck="false" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="in-tag" data-i18n="lblTag">Tag Override (Optional)</label>
+                <input id="in-tag" type="text" placeholder="Empty = reuse source tag" data-i18n-placeholder="phReuseTag" spellcheck="false" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="in-user" data-i18n="lblUser">Registry Username</label>
+                <input id="in-user" type="text" value="your-registry-user" spellcheck="false" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="in-gh-repo" data-i18n="lblGhRepo">GitHub Repository</label>
+                <input id="in-gh-repo" type="text" value="ocisail/ocisail" spellcheck="false" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="in-images" data-i18n="lblImages">Source Images or Inline Shorthand Rules (one per line)</label>
+              <textarea id="in-images" spellcheck="false">registry.k8s.io/kubectl:v1.32.0
+apache/kafka:4.4.0 => kafka</textarea>
+            </div>
+
+            <div class="resolution-panel">
+              <div class="resolution-label" data-i18n="lblPreview">Live Normalized Source =&gt; Target Preview</div>
+              <ul class="resolution-list" id="resolution-list"></ul>
+            </div>
           </div>
 
-          <div class="field-grid">
-            <div class="field">
-              <label for="in-registry" data-i18n="lblRegistry">Registry Domain / Preset</label>
-              <input id="in-registry" type="text" value="dockerhub" spellcheck="false" autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="in-namespace" data-i18n="lblNamespace">Namespace / Org</label>
-              <input id="in-namespace" type="text" value="ocisail" spellcheck="false" autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="in-naming" data-i18n="lblNaming">Path Naming Mode</label>
-              <select id="in-naming">
-                <option value="leaf">leaf (apache/kafka -&gt; kafka)</option>
-                <option value="auto">auto / flatten (apache-kafka)</option>
-                <option value="preserve">preserve (apache/kafka)</option>
-              </select>
-            </div>
-          </div>
+          <div class="studio-outputs">
+            <div class="tabs-container">
+              <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Generated command formats">
+                <button type="button" role="tab" id="tab-gh" aria-selected="true" focusgroupstart data-panel="panel-gh" data-i18n="tabGh">gh Dispatch</button>
+                <button type="button" role="tab" id="tab-sh" aria-selected="false" tabindex="-1" data-panel="panel-sh" data-i18n="tabSh">gh-sync.sh</button>
+                <button type="button" role="tab" id="tab-cli" aria-selected="false" tabindex="-1" data-panel="panel-cli" data-i18n="tabCli">Local CLI</button>
+                <button type="button" role="tab" id="tab-file" aria-selected="false" tabindex="-1" data-panel="panel-file" data-i18n="tabFile">images.txt</button>
+                <button type="button" role="tab" id="tab-ui" aria-selected="false" tabindex="-1" data-panel="panel-ui" data-i18n="tabUi">Actions UI</button>
+              </div>
 
-          <div class="field-grid">
-            <div class="field">
-              <label for="in-repo" data-i18n="lblRepo">Image Name Override (Optional)</label>
-              <input id="in-repo" type="text" placeholder="Empty = reuse source image" data-i18n-placeholder="phReuseRepo" spellcheck="false" autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="in-tag" data-i18n="lblTag">Tag Override (Optional)</label>
-              <input id="in-tag" type="text" placeholder="Empty = reuse source tag" data-i18n-placeholder="phReuseTag" spellcheck="false" autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="in-user" data-i18n="lblUser">Username (for Command)</label>
-              <input id="in-user" type="text" value="ocisail" spellcheck="false" autocomplete="off">
-            </div>
-          </div>
+              <div class="tabpanel-grid">
+                <div role="tabpanel" id="panel-gh" aria-labelledby="tab-gh">
+                  <div class="panel-inner">
+                    <div class="code-frame">
+                      <span class="copy-anchor">
+                        <button type="button" class="copy-button" command="--copy" commandfor="out-gh" aria-label="Copy gh dispatch command">
+                          <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                          <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                        </button>
+                        <span class="copy-tip" role="status"></span>
+                      </span>
+                      <pre><code id="out-gh"></code></pre>
+                    </div>
+                  </div>
+                </div>
 
-          <div class="field">
-            <label for="in-images" data-i18n="lblImages">Source Images or Inline Shorthand Rules (one per line)</label>
-            <textarea id="in-images" spellcheck="false">clickhouse:26.9
-apache/kafka:4.4.0
-ghcr.io/oryd/hydra:v2.3.0 => :v2.3.0-verified</textarea>
-          </div>
+                <div role="tabpanel" id="panel-sh" aria-labelledby="tab-sh" hidden="until-found">
+                  <div class="panel-inner">
+                    <div class="code-frame">
+                      <span class="copy-anchor">
+                        <button type="button" class="copy-button" command="--copy" commandfor="out-sh" aria-label="Copy gh-sync.sh wrapper command">
+                          <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                          <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                        </button>
+                        <span class="copy-tip" role="status"></span>
+                      </span>
+                      <pre><code id="out-sh"></code></pre>
+                    </div>
+                  </div>
+                </div>
 
-          <div class="resolution-panel">
-            <div class="resolution-label" data-i18n="lblPreview">Live Normalized Source =&gt; Target Mapping</div>
-            <ul class="resolution-list" id="resolution-list"></ul>
-          </div>
+                <div role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden="until-found">
+                  <div class="panel-inner">
+                    <div class="code-frame">
+                      <span class="copy-anchor">
+                        <button type="button" class="copy-button" command="--copy" commandfor="out-cli" aria-label="Copy local CLI command">
+                          <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                          <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                        </button>
+                        <span class="copy-tip" role="status"></span>
+                      </span>
+                      <pre><code id="out-cli"></code></pre>
+                    </div>
+                  </div>
+                </div>
 
-          <div class="tabs-container">
-            <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Generated command formats">
-              <button type="button" role="tab" id="tab-gh" aria-selected="true" focusgroupstart data-panel="panel-gh" data-i18n="tabGh">gh Dispatch (Encrypted)</button>
-              <button type="button" role="tab" id="tab-cli" aria-selected="false" tabindex="-1" data-panel="panel-cli" data-i18n="tabCli">Local Rust CLI</button>
-              <button type="button" role="tab" id="tab-file" aria-selected="false" tabindex="-1" data-panel="panel-file" data-i18n="tabFile">images.txt</button>
-              <button type="button" role="tab" id="tab-ui" aria-selected="false" tabindex="-1" data-panel="panel-ui" data-i18n="tabUi">Actions UI Inputs</button>
-            </div>
+                <div role="tabpanel" id="panel-file" aria-labelledby="tab-file" hidden="until-found">
+                  <div class="panel-inner">
+                    <div class="code-frame">
+                      <span class="copy-anchor">
+                        <button type="button" class="copy-button" command="--copy" commandfor="out-file" aria-label="Copy images.txt rules">
+                          <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                          <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                        </button>
+                        <span class="copy-tip" role="status"></span>
+                      </span>
+                      <pre><code id="out-file"></code></pre>
+                    </div>
+                  </div>
+                </div>
 
-            <div class="tabpanel-grid">
-              <div role="tabpanel" id="panel-gh" aria-labelledby="tab-gh">
-                <div class="panel-inner">
-                  <div class="code-frame">
-                    <span class="copy-anchor">
-                      <button type="button" class="copy-button" command="--copy" commandfor="out-gh" aria-label="Copy gh dispatch command">
-                        <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                      </button>
-                      <span class="copy-tip" role="status"></span>
-                    </span>
-                    <pre><code id="out-gh"></code></pre>
+                <div role="tabpanel" id="panel-ui" aria-labelledby="tab-ui" hidden="until-found">
+                  <div class="panel-inner">
+                    <div class="code-frame">
+                      <span class="copy-anchor">
+                        <button type="button" class="copy-button" command="--copy" commandfor="out-ui" aria-label="Copy GitHub Actions workflow_dispatch values">
+                          <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                          <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                        </button>
+                        <span class="copy-tip" role="status"></span>
+                      </span>
+                      <pre><code id="out-ui"></code></pre>
+                    </div>
                   </div>
                 </div>
               </div>
-
-              <div role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden="until-found">
-                <div class="panel-inner">
-                  <div class="code-frame">
-                    <span class="copy-anchor">
-                      <button type="button" class="copy-button" command="--copy" commandfor="out-cli" aria-label="Copy local CLI command">
-                        <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                      </button>
-                      <span class="copy-tip" role="status"></span>
-                    </span>
-                    <pre><code id="out-cli"></code></pre>
-                  </div>
-                </div>
-              </div>
-
-              <div role="tabpanel" id="panel-file" aria-labelledby="tab-file" hidden="until-found">
-                <div class="panel-inner">
-                  <div class="code-frame">
-                    <span class="copy-anchor">
-                      <button type="button" class="copy-button" command="--copy" commandfor="out-file" aria-label="Copy images.txt rules">
-                        <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                      </button>
-                      <span class="copy-tip" role="status"></span>
-                    </span>
-                    <pre><code id="out-file"></code></pre>
-                  </div>
-                </div>
-              </div>
-
-              <div role="tabpanel" id="panel-ui" aria-labelledby="tab-ui" hidden="until-found">
-                <div class="panel-inner">
-                  <div class="code-frame">
-                    <span class="copy-anchor">
-                      <button type="button" class="copy-button" command="--copy" commandfor="out-ui" aria-label="Copy GitHub Actions workflow_dispatch values">
-                        <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                      </button>
-                      <span class="copy-tip" role="status"></span>
-                    </span>
-                    <pre><code id="out-ui"></code></pre>
-                  </div>
-                </div>
-              </div>
             </div>
+
+            <p class="security-note" data-i18n="securityNote">Passwords passed via <code>dispatch</code> are LibSodium-encrypted locally by <code>gh secret set</code> before upload. Prefer <code>--password-stdin</code> to avoid leaving credentials in shell history.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Section 1: Registry Presets -->
-    <section class="doc-section" id="presets">
-      <h2 data-i18n="presetsTitle">Canonical Registry Domains &amp; Shorthand Presets</h2>
-      <p class="section-intro" data-i18n="presetsIntro">Pass any standard OCI Distribution v2 host (including custom ports like <code>harbor.example.com:8443</code>) or use concise presets that automatically enforce each platform's namespace hierarchy rules.</p>
+    <!-- Core Capabilities Matrix (Open Architectural Grid, Hairline Separated) -->
+    <section class="shell section-block reveal-on-scroll" id="capabilities" aria-labelledby="capabilities-title">
+      <div class="section-head">
+        <div>
+          <h2 id="capabilities-title" data-i18n="capTitle">Engineered for High-Frequency Registry Switching</h2>
+          <p class="section-lead" data-i18n="capLead">Built to replace brittle vendor-locked shell scripts with a single deterministic binary and hardened GitHub Actions workflow.</p>
+        </div>
+      </div>
+
+      <div class="capability-matrix">
+        <article class="capability-cell">
+          <svg class="cap-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+          </svg>
+          <h3 data-i18n="cap1Title">Universal OCI v2 Targets</h3>
+          <p data-i18n="cap1Body">Pull from public or private sources and push to Docker Hub, GHCR, Quay, Harbor, Alibaba Cloud ACR, Huawei Cloud SWR, Tencent TCR, AWS ECR, or Google Artifact Registry.</p>
+        </article>
+
+        <article class="capability-cell">
+          <svg class="cap-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+            <path d="M10 6.5h4M17.5 10v4M6.5 10v7.5H14"/>
+          </svg>
+          <h3 data-i18n="cap2Title">Adaptive Multi-Architecture</h3>
+          <p data-i18n="cap2Body">Inspects upstream manifests before pulling. Merges multi-arch images idempotently with <code>manifest create --amend</code> and gracefully downgrades on single-arch sources.</p>
+        </article>
+
+        <article class="capability-cell">
+          <svg class="cap-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </svg>
+          <h3 data-i18n="cap3Title">Zero-UI Encrypted Dispatch</h3>
+          <p data-i18n="cap3Body">One terminal command validates mappings locally, encrypts credentials through <code>gh secret set</code>, and triggers remote Actions safely even on public repositories.</p>
+        </article>
+
+        <article class="capability-cell">
+          <svg class="cap-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 17h6l3-10h7"/>
+            <path d="M17 4l3 3-3 3"/>
+            <path d="M4 7h4"/>
+          </svg>
+          <h3 data-i18n="cap4Title">Strict Validation &amp; Shorthands</h3>
+          <p data-i18n="cap4Body">Validates registry host, namespace depth, repo path, and tag rules while automatically reusing source image names and tags whenever you omit them.</p>
+        </article>
+
+        <article class="capability-cell">
+          <svg class="cap-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v3m0 12v3M3 12h3m12 0h3"/>
+            <path d="M7.5 16.5A6 6 0 1 1 16.5 7.5"/>
+            <path d="M12 8v4l2.5 2"/>
+          </svg>
+          <h3 data-i18n="cap5Title">Retries, Isolation &amp; Cleanup</h3>
+          <p data-i18n="cap5Body">Automatic exponential backoff on flaky networks, per-image failure isolation with summary reports, and post-push local image cleanup to prevent CI disk exhaustion.</p>
+        </article>
+
+        <article class="capability-cell">
+          <svg class="cap-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/>
+            <path d="m3 7 9 5 9-5M12 12v10"/>
+          </svg>
+          <h3 data-i18n="cap6Title">Zero External Dependencies</h3>
+          <p data-i18n="cap6Body">Pure Rust 2024 standard library (<code>std</code> only). Compiles in under a second on fresh CI runners with zero third-party supply-chain surface.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Registry Presets -->
+    <section class="shell section-block reveal-on-scroll" id="presets" aria-labelledby="presets-title">
+      <div class="section-head">
+        <div>
+          <h2 id="presets-title" data-i18n="presetsTitle">Canonical Registry Domains &amp; Presets</h2>
+          <p class="section-lead" data-i18n="presetsLead">Supply any custom OCI Distribution v2 endpoint (such as <code>harbor.example.com:8443</code>) or concise cloud preset with built-in hierarchy validation.</p>
+        </div>
+      </div>
 
       <div tabindex="0" role="region" aria-labelledby="presets-caption" class="table-wrapper">
         <table class="data-table" id="presets-table" style="--col-2: 'Canonical Domain'; --col-3: 'Hierarchy Rule'">
@@ -238,7 +524,7 @@ ghcr.io/oryd/hydra:v2.3.0 => :v2.3.0-verified</textarea>
             <tr>
               <th>dockerhub / hub</th>
               <td><code>docker.io</code></td>
-              <td data-i18n="ruleDockerhub">Two-level <code>&lt;user&gt;/&lt;single-repo&gt;:&lt;tag&gt;</code>; pairs naturally with <code>--naming leaf</code> or <code>flatten</code>.</td>
+              <td data-i18n="ruleDockerhub">Two-level <code>&lt;user&gt;/&lt;single-repo&gt;:&lt;tag&gt;</code>; pairs cleanly with <code>--naming leaf</code> or <code>flatten</code>.</td>
             </tr>
             <tr>
               <th>ghcr</th>
@@ -246,9 +532,14 @@ ghcr.io/oryd/hydra:v2.3.0 => :v2.3.0-verified</textarea>
               <td data-i18n="ruleGhcr">Supports single-level and multi-level repository paths under <code>&lt;owner&gt;/...</code>.</td>
             </tr>
             <tr>
+              <th>quay</th>
+              <td><code>quay.io</code></td>
+              <td data-i18n="ruleQuay">Red Hat Quay; enforces single-level repository names under <code>&lt;namespace&gt;</code>.</td>
+            </tr>
+            <tr>
               <th>acr:&lt;region&gt;</th>
               <td><code>registry.&lt;region&gt;.aliyuncs.com</code></td>
-              <td data-i18n="ruleAcr">Alibaba Cloud ACR; enforces single-level repository names under <code>&lt;namespace&gt;</code>.</td>
+              <td data-i18n="ruleAcr">Alibaba Cloud ACR personal edition; single-level repo under <code>&lt;namespace&gt;</code>. Enterprise instances pass full domain directly.</td>
             </tr>
             <tr>
               <th>swr:&lt;region&gt;</th>
@@ -266,23 +557,32 @@ ghcr.io/oryd/hydra:v2.3.0 => :v2.3.0-verified</textarea>
               <td data-i18n="ruleGar">Google Artifact Registry; maps <code>&lt;project&gt;/&lt;repo&gt;/&lt;image&gt;:&lt;tag&gt;</code>.</td>
             </tr>
             <tr>
+              <th>tcr</th>
+              <td><code>ccr.ccs.tencentyun.com</code></td>
+              <td data-i18n="ruleTcr">Tencent Cloud Container Registry; single-level repo under <code>&lt;namespace&gt;</code>.</td>
+            </tr>
+            <tr>
               <th>harbor.company.com:8443</th>
               <td><code>harbor.company.com:8443</code></td>
-              <td data-i18n="ruleHarbor">Any self-hosted Harbor, Nexus, Distribution v2, or Quay endpoint.</td>
+              <td data-i18n="ruleHarbor">Any self-hosted Harbor, Nexus, Distribution v2, or private endpoint.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Section 2: Shorthand Reuse Grammar -->
-    <section class="doc-section" id="shorthands">
-      <h2 data-i18n="shortTitle">Shorthand Mapping &amp; Automatic Source Reuse</h2>
-      <p class="section-intro" data-i18n="shortIntro">Every component of a target image (registry, namespace, repository name, tag) has a deterministic default. Omit any field to inherit it directly from global flags or the copied source image.</p>
+    <!-- Shorthand Reuse Rules & Profiles -->
+    <section class="shell section-block reveal-on-scroll" id="shorthands" aria-labelledby="shorthands-title">
+      <div class="section-head">
+        <div>
+          <h2 id="shorthands-title" data-i18n="shortTitle">Shorthand Mapping &amp; Secret Profiles</h2>
+          <p class="section-lead" data-i18n="shortLead">Omit any target component to inherit it automatically from global flags or the copied source image. Store frequent credentials once under named profiles to switch instantly.</p>
+        </div>
+      </div>
 
       <div tabindex="0" role="region" aria-labelledby="short-caption" class="table-wrapper">
-        <table class="data-table" id="short-table" style="--col-2: 'Resolved Target (with --registry swr:cn-east-3 --namespace ocisail)'; --col-3: 'Inherited Fields'">
-          <caption id="short-caption">Inline shorthand mapping examples</caption>
+        <table class="data-table" id="short-table" style="--col-2: 'Resolved Target'; --col-3: 'Inherited Fields'">
+          <caption id="short-caption">Inline shorthand mapping examples with global --registry swr:cn-east-3 --namespace ocisail</caption>
           <thead>
             <tr>
               <th data-i18n="thRule">Rule Expression</th>
@@ -309,53 +609,80 @@ ghcr.io/oryd/hydra:v2.3.0 => :v2.3.0-verified</textarea>
             <tr>
               <th>apache/kafka:4.4.0 =&gt; dockerhub/myuser/</th>
               <td><code>docker.io/myuser/apache-kafka:4.4.0</code></td>
-              <td data-i18n="inh4">Trailing <code>/</code> switches registry &amp; namespace while reusing both image name and tag.</td>
+              <td data-i18n="inh4">Trailing <code>/</code> switches registry &amp; namespace while reusing image name and tag.</td>
             </tr>
             <tr>
               <th>org/app@sha256:0123456789ab...</th>
               <td><code>swr.cn-east-3.myhuaweicloud.com/ocisail/org-app:sha256-0123456789ab</code></td>
-              <td data-i18n="inh5">Derives a safe deterministic digest tag instead of overwriting <code>:latest</code>.</td>
+              <td data-i18n="inh5">Derives a deterministic digest tag instead of overwriting <code>:latest</code>.</td>
             </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="profiles-caption" class="table-wrapper table-spaced">
+        <table class="data-table" id="profiles-table" style="--col-2: 'Username Secret'; --col-3: 'Password / Token Secret'">
+          <caption id="profiles-caption">Named GitHub Actions Secret Profiles</caption>
+          <thead>
+            <tr>
+              <th data-i18n="thProfile">Profile (--profile)</th>
+              <th data-i18n="thUserSecret">Username Secret</th>
+              <th data-i18n="thPassSecret">Password / Token Secret</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>DEFAULT</th><td><code>REGISTRY_USERNAME</code></td><td><code>REGISTRY_PASSWORD</code></td></tr>
+            <tr><th>ALIYUN</th><td><code>ALIYUN_USERNAME</code></td><td><code>ALIYUN_PASSWORD</code></td></tr>
+            <tr><th>DOCKERHUB</th><td><code>DOCKERHUB_USERNAME</code></td><td><code>DOCKERHUB_PASSWORD</code></td></tr>
+            <tr><th>GHCR</th><td><code>GHCR_USERNAME</code></td><td><code>GHCR_PASSWORD</code> / <code>GHCR_TOKEN</code></td></tr>
+            <tr><th>HUAWEI</th><td><code>HUAWEI_USERNAME</code> / <code>SWR_USERNAME</code></td><td><code>HUAWEI_PASSWORD</code> / <code>SWR_PASSWORD</code></td></tr>
+            <tr><th>HARBOR</th><td><code>HARBOR_USERNAME</code></td><td><code>HARBOR_PASSWORD</code></td></tr>
+            <tr><th>CUSTOM</th><td><code>CUSTOM_USERNAME</code></td><td><code>CUSTOM_PASSWORD</code></td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Section 3: Deep Audit & Architecture Fixes -->
-    <section class="doc-section" id="audit">
-      <h2 data-i18n="auditTitle">Engineering Audit: Deep Fixes Shipped in v0.2</h2>
-      <p class="section-intro" data-i18n="auditIntro">v0.2 replaces single-vendor branch forks with a modular, dependency-inverted Rust engine verified by strict <code>clippy::pedantic</code> lints and mock-runner unit tests.</p>
+    <!-- Architecture & Engineering Audit -->
+    <section class="shell section-block reveal-on-scroll" id="architecture" aria-labelledby="arch-title">
+      <div class="section-head">
+        <div>
+          <h2 id="arch-title" data-i18n="auditTitle">Modular Architecture &amp; Security Guarantees</h2>
+          <p class="section-lead" data-i18n="auditLead">Every module has a single responsibility, decoupled behind a <code>CommandRunner</code> trait for deterministic mock-runner unit tests and verified by strict <code>clippy::pedantic</code> CI gates.</p>
+        </div>
+      </div>
 
-      <div class="audit-stream">
+      <div class="audit-ledger">
         <article class="audit-item">
           <h3 data-i18n="aud1Title">Unified Multi-Registry Engine</h3>
-          <p data-i18n="aud1Body">Eliminated separate hardcoded branches for Alibaba Cloud ACR and Huawei Cloud SWR, along with the broken cross-branch workflow mismatch. One binary and one unified workflow now serve every OCI registry.</p>
+          <p data-i18n="aud1Body">Eliminated vendor-locked branches and broken cross-branch env mismatches. One binary (<code>ocisail</code>) and one workflow (<code>sync.yml</code>) drive every OCI registry while keeping legacy <code>HUAWEI_*</code> / <code>SWR_*</code> / <code>ALIYUN_*</code> fallbacks intact.</p>
         </article>
         <article class="audit-item">
           <h3 data-i18n="aud2Title">Zero-Header-Leak Action Security</h3>
-          <p data-i18n="aud2Body">Manual <code>workflow_dispatch</code> credentials are never referenced in YAML <code>env:</code> expressions (which GitHub prints in step headers before masking). Passwords are read and masked directly from <code>$GITHUB_EVENT_PATH</code> in memory, scrubbed on disk, and piped via <code>--password-stdin</code>.</p>
+          <p data-i18n="aud2Body">Manual <code>workflow_dispatch</code> credentials are never interpolated into YAML <code>env:</code> headers. Passwords are read and masked from <code>$GITHUB_EVENT_PATH</code> in memory, scrubbed on disk, and piped via <code>--password-stdin</code>.</p>
         </article>
         <article class="audit-item">
-          <h3 data-i18n="aud3Title">Upstream Manifest Probing &amp; --amend</h3>
-          <p data-i18n="aud3Body">Probes <code>docker manifest inspect --verbose</code> before pulling so single-arch upstream images never crash on missing <code>linux/arm64</code> manifests, and uses <code>manifest create --amend</code> for idempotent local re-runs.</p>
+          <h3 data-i18n="aud3Title">Idempotent Multi-Arch Merging</h3>
+          <p data-i18n="aud3Body">Probes <code>docker manifest inspect --verbose</code> before pulling so single-arch upstream images never fail on missing <code>linux/arm64</code> variants. Re-runs stay idempotent via <code>manifest create --amend</code>.</p>
         </article>
         <article class="audit-item">
-          <h3 data-i18n="aud4Title">Retries, Fault Isolation &amp; Disk Cleanup</h3>
-          <p data-i18n="aud4Body">Transient registry timeouts retry automatically with backoff. Batch sync isolates per-image errors instead of panicking on image #1, and removes synced local layers after each push so GitHub Actions runners never run out of disk.</p>
+          <h3 data-i18n="aud4Title">Clean Module Boundaries</h3>
+          <p data-i18n="aud4Body"><code>reference.rs</code> (parsing &amp; presets), <code>manifest.rs</code> (platform JSON), <code>runner.rs</code> (DIP trait), <code>sync.rs</code> (retries &amp; cleanup), <code>gh.rs</code> (LibSodium secret dispatch), and <code>config.rs</code> (CLI &amp; env).</p>
         </article>
       </div>
     </section>
 
-    <!-- Section 4: AI Prompt llm.txt -->
-    <section class="doc-section" id="llm">
+    <!-- AI Assistant Prompt (llm.txt) -->
+    <section class="shell section-block reveal-on-scroll" id="llm" aria-labelledby="llm-title">
       <div class="llm-header-bar">
         <div>
-          <h2 data-i18n="llmTitle">AI Assistant Prompt Specification (llm.txt)</h2>
-          <p class="section-intro" style="margin-block-end:0" data-i18n="llmIntro">Give any AI coding assistant instant mastery over <code>ocisail</code> flags, registry shorthands, and encrypted <code>gh</code> dispatch workflows.</p>
+          <h2 id="llm-title" data-i18n="llmTitle">AI Assistant Prompt Specification (llm.txt)</h2>
+          <p class="section-lead llm-lead" data-i18n="llmLead">Give Claude, ChatGPT, Gemini, Cursor, or T3 Code instant mastery over <code>ocisail</code> long flags, registry presets, and encrypted <code>gh</code> dispatch recipes.</p>
         </div>
         <div class="llm-links">
-          <a class="btn-secondary" href="./llm.txt" target="_blank" rel="noopener">/llm.txt</a>
-          <a class="btn-secondary" href="./llms.txt" target="_blank" rel="noopener">/llms.txt</a>
+          <span class="llm-meta mono" id="llm-stats"></span>
+          <a class="btn-secondary" href="./llm.txt" target="_blank" rel="noopener noreferrer">/llm.txt</a>
+          <a class="btn-ghost" href="./llms.txt" target="_blank" rel="noopener noreferrer">/llms.txt</a>
         </div>
       </div>
 
@@ -370,16 +697,27 @@ ghcr.io/oryd/hydra:v2.3.0 => :v2.3.0-verified</textarea>
         <pre><code id="llm-content">Loading llm.txt...</code></pre>
       </div>
     </section>
-
-    <footer class="site-footer">
-      <span>MIT License · ocisail Open Source (<a href="https://github.com/orgs/ocisail/repositories" target="_blank" rel="noopener">github.com/ocisail</a>)</span>
-      <div class="footer-links">
-        <a href="https://github.com/ocisail/ocisail" target="_blank" rel="noopener">ocisail/ocisail</a>
-        <a href="https://github.com/ocisail/ocisail.github.io" target="_blank" rel="noopener">ocisail/ocisail.github.io</a>
-        <a href="./llm.txt" target="_blank" rel="noopener">llm.txt</a>
-      </div>
-    </footer>
   </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0b1322"/>
+          <path d="M9 22h14l-2 3H11l-2-3Z" fill="#38bdf8"/>
+          <path d="M15.5 7v12.5H9.5L15.5 7Z" fill="#f8fafc"/>
+          <path d="M17.5 10.5 23.5 19.5h-6V10.5Z" fill="#f59e0b"/>
+        </svg>
+        <span data-i18n="footerCopy">MIT License · ocisail Open Source</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/ocisail/ocisail" target="_blank" rel="noopener noreferrer">ocisail/ocisail</a>
+        <a href="https://github.com/ocisail/ocisail.github.io" target="_blank" rel="noopener noreferrer">ocisail.github.io</a>
+        <a href="https://github.com/orgs/ocisail/repositories" target="_blank" rel="noopener noreferrer" data-i18n="footerOrg">Organization</a>
+        <a href="./llm.txt" target="_blank" rel="noopener noreferrer">llm.txt</a>
+      </div>
+    </div>
+  </footer>
 
   <script type="module" src="./app.js"></script>
 </body>
