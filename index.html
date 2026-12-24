@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+    } catch {}
+  </script>
+  <title>docker-sync — Universal Multi-Arch OCI Container Image Synchronizer</title>
+  <meta name="description" content="Zero-dependency Rust CLI and GitHub Actions engine to synchronize multi-architecture Docker and OCI images to Docker Hub, GHCR, Harbor, ACR, SWR, ECR, and any registry with shorthand mappings and encrypted gh CLI dispatch.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="2" y="4" width="28" height="24" rx="4" fill="#182635"/>
+          <path d="M8 11h10m0 0-3-3m3 3-3 3" stroke="#F4A261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 21H14m0 0 3-3m-3 3 3 3" stroke="#63C7D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>coinwive / docker-sync</span>
+        <span class="brand-version">v0.2.0</span>
+      </a>
+
+      <nav class="nav-controls" aria-label="Primary navigation">
+        <a class="nav-link" href="#presets" data-i18n="navPresets">Registries</a>
+        <a class="nav-link" href="#shorthands" data-i18n="navShorthands">Shorthands</a>
+        <a class="nav-link" href="#audit" data-i18n="navAudit">Architecture</a>
+        <a class="nav-link" href="#llm" data-i18n="navLlm">llm.txt</a>
+        <button type="button" class="control-btn" id="lang-toggle" aria-label="Switch language to Chinese">中文</button>
+        <button type="button" class="control-btn" id="theme-toggle" aria-label="Toggle color theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+          <span id="theme-label" data-i18n="themeAuto">Theme</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-shell" id="top">
+    <section class="hero-split">
+      <div>
+        <h1 class="hero-title" data-i18n="heroTitle">Sync multi-arch container images to any registry without editing GitHub Secrets by hand.</h1>
+        <p class="hero-lead" data-i18n="heroLead">A zero-dependency Rust CLI and GitHub Actions engine for Docker Hub, GHCR, Quay, Harbor, Alibaba Cloud ACR, Huawei Cloud SWR, AWS ECR, and private registries. Specify normalized domain, namespace, repository, and tag—or omit redundant parts to inherit directly from the source image.</p>
+
+        <div class="cta-row">
+          <a class="btn-primary" href="https://github.com/coinwive/docker-sync" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+              <path d="M9 18c-4.51 2-5-2-7-2"/>
+            </svg>
+            <span data-i18n="ctaGithub">GitHub Repository</span>
+          </a>
+          <a class="btn-secondary" href="./llm.txt" target="_blank" rel="noopener">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 2v6h6M8 13h8M8 17h5"/>
+            </svg>
+            <span data-i18n="ctaLlm">Open llm.txt</span>
+          </a>
+        </div>
+
+        <dl class="spec-ledger">
+          <div class="spec-row">
+            <dt data-i18n="fact1Key">Zero-UI Dispatch</dt>
+            <dd data-i18n="fact1Val">Encrypt credentials client-side via <code>gh secret set</code> and trigger <code>sync.yml</code> in one command—safe even on public repositories.</dd>
+          </div>
+          <div class="spec-row">
+            <dt data-i18n="fact2Key">Adaptive Multi-Arch</dt>
+            <dd data-i18n="fact2Val">Inspects upstream OCI manifests automatically. Merges multi-arch lists idempotently (<code>--amend</code>) and never crashes on single-arch images.</dd>
+          </div>
+          <div class="spec-row">
+            <dt data-i18n="fact3Key">Pure Rust std</dt>
+            <dd data-i18n="fact3Val">Zero third-party crates in <code>Cargo.toml</code>. Compiles in under a second in CI with automatic retries and runner disk cleanup.</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Interactive Live Builder -->
+      <div class="studio-frame" aria-labelledby="studio-title">
+        <div class="studio-bar">
+          <h2 class="studio-heading" id="studio-title" data-i18n="studioTitle">Interactive Target &amp; Dispatch Builder</h2>
+          <span class="status-pill" id="validation-pill" data-i18n="pillValid">OCI Validated</span>
+        </div>
+
+        <div class="studio-body">
+          <div class="preset-strip" role="group" aria-label="Registry presets">
+            <button type="button" class="preset-chip" data-preset="dockerhub" data-ns="coinwive" data-naming="leaf" aria-pressed="true">dockerhub</button>
+            <button type="button" class="preset-chip" data-preset="ghcr" data-ns="coinwive" data-naming="preserve" aria-pressed="false">ghcr</button>
+            <button type="button" class="preset-chip" data-preset="swr:cn-east-3" data-ns="prod-org" data-naming="auto" aria-pressed="false">swr:cn-east-3</button>
+            <button type="button" class="preset-chip" data-preset="acr:cn-shanghai" data-ns="prod-ns" data-naming="auto" aria-pressed="false">acr:cn-shanghai</button>
+            <button type="button" class="preset-chip" data-preset="harbor.company.com:8443" data-ns="infra" data-naming="preserve" aria-pressed="false">harbor:8443</button>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="in-registry" data-i18n="lblRegistry">Registry Domain / Preset</label>
+              <input id="in-registry" type="text" value="dockerhub" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="in-namespace" data-i18n="lblNamespace">Namespace / Org</label>
+              <input id="in-namespace" type="text" value="coinwive" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="in-naming" data-i18n="lblNaming">Path Naming Mode</label>
+              <select id="in-naming">
+                <option value="leaf">leaf (apache/kafka -&gt; kafka)</option>
+                <option value="auto">auto / flatten (apache-kafka)</option>
+                <option value="preserve">preserve (apache/kafka)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="in-repo" data-i18n="lblRepo">Image Name Override (Optional)</label>
+              <input id="in-repo" type="text" placeholder="Empty = reuse source image" data-i18n-placeholder="phReuseRepo" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="in-tag" data-i18n="lblTag">Tag Override (Optional)</label>
+              <input id="in-tag" type="text" placeholder="Empty = reuse source tag" data-i18n-placeholder="phReuseTag" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="in-user" data-i18n="lblUser">Username (for Command)</label>
+              <input id="in-user" type="text" value="coinwive" spellcheck="false" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="in-images" data-i18n="lblImages">Source Images or Inline Shorthand Rules (one per line)</label>
+            <textarea id="in-images" spellcheck="false">clickhouse:26.9
+apache/kafka:4.4.0
+ghcr.io/oryd/hydra:v2.3.0 => :v2.3.0-verified</textarea>
+          </div>
+
+          <div class="resolution-panel">
+            <div class="resolution-label" data-i18n="lblPreview">Live Normalized Source =&gt; Target Mapping</div>
+            <ul class="resolution-list" id="resolution-list"></ul>
+          </div>
+
+          <div class="tabs-container">
+            <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Generated command formats">
+              <button type="button" role="tab" id="tab-gh" aria-selected="true" focusgroupstart data-panel="panel-gh" data-i18n="tabGh">gh Dispatch (Encrypted)</button>
+              <button type="button" role="tab" id="tab-cli" aria-selected="false" tabindex="-1" data-panel="panel-cli" data-i18n="tabCli">Local Rust CLI</button>
+              <button type="button" role="tab" id="tab-file" aria-selected="false" tabindex="-1" data-panel="panel-file" data-i18n="tabFile">images.txt</button>
+              <button type="button" role="tab" id="tab-ui" aria-selected="false" tabindex="-1" data-panel="panel-ui" data-i18n="tabUi">Actions UI Inputs</button>
+            </div>
+
+            <div class="tabpanel-grid">
+              <div role="tabpanel" id="panel-gh" aria-labelledby="tab-gh">
+                <div class="panel-inner">
+                  <div class="code-frame">
+                    <span class="copy-anchor">
+                      <button type="button" class="copy-button" command="--copy" commandfor="out-gh" aria-label="Copy gh dispatch command">
+                        <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      </button>
+                      <span class="copy-tip" role="status"></span>
+                    </span>
+                    <pre><code id="out-gh"></code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" id="panel-cli" aria-labelledby="tab-cli" hidden="until-found">
+                <div class="panel-inner">
+                  <div class="code-frame">
+                    <span class="copy-anchor">
+                      <button type="button" class="copy-button" command="--copy" commandfor="out-cli" aria-label="Copy local CLI command">
+                        <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      </button>
+                      <span class="copy-tip" role="status"></span>
+                    </span>
+                    <pre><code id="out-cli"></code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" id="panel-file" aria-labelledby="tab-file" hidden="until-found">
+                <div class="panel-inner">
+                  <div class="code-frame">
+                    <span class="copy-anchor">
+                      <button type="button" class="copy-button" command="--copy" commandfor="out-file" aria-label="Copy images.txt rules">
+                        <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      </button>
+                      <span class="copy-tip" role="status"></span>
+                    </span>
+                    <pre><code id="out-file"></code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" id="panel-ui" aria-labelledby="tab-ui" hidden="until-found">
+                <div class="panel-inner">
+                  <div class="code-frame">
+                    <span class="copy-anchor">
+                      <button type="button" class="copy-button" command="--copy" commandfor="out-ui" aria-label="Copy GitHub Actions workflow_dispatch values">
+                        <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      </button>
+                      <span class="copy-tip" role="status"></span>
+                    </span>
+                    <pre><code id="out-ui"></code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Registry Presets -->
+    <section class="doc-section" id="presets">
+      <h2 data-i18n="presetsTitle">Canonical Registry Domains &amp; Shorthand Presets</h2>
+      <p class="section-intro" data-i18n="presetsIntro">Pass any standard OCI Distribution v2 host (including custom ports like <code>harbor.example.com:8443</code>) or use concise presets that automatically enforce each platform's namespace hierarchy rules.</p>
+
+      <div tabindex="0" role="region" aria-labelledby="presets-caption" class="table-wrapper">
+        <table class="data-table" id="presets-table" style="--col-2: 'Canonical Domain'; --col-3: 'Hierarchy Rule'">
+          <caption id="presets-caption">Supported registry presets and hierarchy rules</caption>
+          <thead>
+            <tr>
+              <th data-i18n="thPreset">Preset / Input</th>
+              <th data-i18n="thDomain">Canonical Domain</th>
+              <th data-i18n="thHierarchy">Hierarchy &amp; Path Rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>dockerhub / hub</th>
+              <td><code>docker.io</code></td>
+              <td data-i18n="ruleDockerhub">Two-level <code>&lt;user&gt;/&lt;single-repo&gt;:&lt;tag&gt;</code>; pairs naturally with <code>--naming leaf</code> or <code>flatten</code>.</td>
+            </tr>
+            <tr>
+              <th>ghcr</th>
+              <td><code>ghcr.io</code></td>
+              <td data-i18n="ruleGhcr">Supports single-level and multi-level repository paths under <code>&lt;owner&gt;/...</code>.</td>
+            </tr>
+            <tr>
+              <th>acr:&lt;region&gt;</th>
+              <td><code>registry.&lt;region&gt;.aliyuncs.com</code></td>
+              <td data-i18n="ruleAcr">Alibaba Cloud ACR; enforces single-level repository names under <code>&lt;namespace&gt;</code>.</td>
+            </tr>
+            <tr>
+              <th>swr:&lt;region&gt;</th>
+              <td><code>swr.&lt;region&gt;.myhuaweicloud.com</code></td>
+              <td data-i18n="ruleSwr">Huawei Cloud SWR; enforces single-level repository names under <code>&lt;organization&gt;</code>.</td>
+            </tr>
+            <tr>
+              <th>ecr:&lt;acct&gt;.&lt;region&gt;</th>
+              <td><code>&lt;acct&gt;.dkr.ecr.&lt;region&gt;.amazonaws.com</code></td>
+              <td data-i18n="ruleEcr">AWS Elastic Container Registry; optional namespace prefix with multi-segment paths.</td>
+            </tr>
+            <tr>
+              <th>gar:&lt;location&gt;</th>
+              <td><code>&lt;location&gt;-docker.pkg.dev</code></td>
+              <td data-i18n="ruleGar">Google Artifact Registry; maps <code>&lt;project&gt;/&lt;repo&gt;/&lt;image&gt;:&lt;tag&gt;</code>.</td>
+            </tr>
+            <tr>
+              <th>harbor.company.com:8443</th>
+              <td><code>harbor.company.com:8443</code></td>
+              <td data-i18n="ruleHarbor">Any self-hosted Harbor, Nexus, Distribution v2, or Quay endpoint.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2: Shorthand Reuse Grammar -->
+    <section class="doc-section" id="shorthands">
+      <h2 data-i18n="shortTitle">Shorthand Mapping &amp; Automatic Source Reuse</h2>
+      <p class="section-intro" data-i18n="shortIntro">Every component of a target image (registry, namespace, repository name, tag) has a deterministic default. Omit any field to inherit it directly from global flags or the copied source image.</p>
+
+      <div tabindex="0" role="region" aria-labelledby="short-caption" class="table-wrapper">
+        <table class="data-table" id="short-table" style="--col-2: 'Resolved Target (with -r swr:cn-east-3 -n coinwive)'; --col-3: 'Inherited Fields'">
+          <caption id="short-caption">Inline shorthand mapping examples</caption>
+          <thead>
+            <tr>
+              <th data-i18n="thRule">Rule Expression</th>
+              <th data-i18n="thResolved">Resolved Target (<code>-r swr:cn-east-3 -n coinwive</code>)</th>
+              <th data-i18n="thInherited">Inherited Automatically</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>clickhouse:26.9</th>
+              <td><code>swr.cn-east-3.myhuaweicloud.com/coinwive/clickhouse:26.9</code></td>
+              <td data-i18n="inh1">Registry, namespace, image name (<code>clickhouse</code>), and tag (<code>26.9</code>).</td>
+            </tr>
+            <tr>
+              <th>apache/kafka:4.4.0 =&gt; kafka</th>
+              <td><code>swr.cn-east-3.myhuaweicloud.com/coinwive/kafka:4.4.0</code></td>
+              <td data-i18n="inh2">Registry, namespace, and source tag (<code>4.4.0</code>); overrides image name only.</td>
+            </tr>
+            <tr>
+              <th>apache/kafka:4.4.0 =&gt; :4.4.0-prod</th>
+              <td><code>swr.cn-east-3.myhuaweicloud.com/coinwive/apache-kafka:4.4.0-prod</code></td>
+              <td data-i18n="inh3">Registry, namespace, and flattened source image name; overrides tag only.</td>
+            </tr>
+            <tr>
+              <th>apache/kafka:4.4.0 =&gt; dockerhub/myuser/</th>
+              <td><code>docker.io/myuser/apache-kafka:4.4.0</code></td>
+              <td data-i18n="inh4">Trailing <code>/</code> switches registry &amp; namespace while reusing both image name and tag.</td>
+            </tr>
+            <tr>
+              <th>org/app@sha256:0123456789ab...</th>
+              <td><code>swr.cn-east-3.myhuaweicloud.com/coinwive/org-app:sha256-0123456789ab</code></td>
+              <td data-i18n="inh5">Derives a safe deterministic digest tag instead of overwriting <code>:latest</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3: Deep Audit & Architecture Fixes -->
+    <section class="doc-section" id="audit">
+      <h2 data-i18n="auditTitle">Engineering Audit: Deep Fixes Shipped in v0.2</h2>
+      <p class="section-intro" data-i18n="auditIntro">v0.2 replaces single-vendor branch forks with a modular, dependency-inverted Rust engine verified by strict <code>clippy::pedantic</code> lints and mock-runner unit tests.</p>
+
+      <div class="audit-stream">
+        <article class="audit-item">
+          <h3 data-i18n="aud1Title">Unified Multi-Registry Engine</h3>
+          <p data-i18n="aud1Body">Eliminated separate hardcoded branches for Alibaba Cloud ACR and Huawei Cloud SWR, along with the broken cross-branch workflow mismatch. One binary and one unified workflow now serve every OCI registry.</p>
+        </article>
+        <article class="audit-item">
+          <h3 data-i18n="aud2Title">Zero-Header-Leak Action Security</h3>
+          <p data-i18n="aud2Body">Manual <code>workflow_dispatch</code> credentials are never referenced in YAML <code>env:</code> expressions (which GitHub prints in step headers before masking). Passwords are read and masked directly from <code>$GITHUB_EVENT_PATH</code> in memory, scrubbed on disk, and piped via <code>--password-stdin</code>.</p>
+        </article>
+        <article class="audit-item">
+          <h3 data-i18n="aud3Title">Upstream Manifest Probing &amp; --amend</h3>
+          <p data-i18n="aud3Body">Probes <code>docker manifest inspect --verbose</code> before pulling so single-arch upstream images never crash on missing <code>linux/arm64</code> manifests, and uses <code>manifest create --amend</code> for idempotent local re-runs.</p>
+        </article>
+        <article class="audit-item">
+          <h3 data-i18n="aud4Title">Retries, Fault Isolation &amp; Disk Cleanup</h3>
+          <p data-i18n="aud4Body">Transient registry timeouts retry automatically with backoff. Batch sync isolates per-image errors instead of panicking on image #1, and removes synced local layers after each push so GitHub Actions runners never run out of disk.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 4: AI Prompt llm.txt -->
+    <section class="doc-section" id="llm">
+      <div class="llm-header-bar">
+        <div>
+          <h2 data-i18n="llmTitle">AI Assistant Prompt Specification (llm.txt)</h2>
+          <p class="section-intro" style="margin-block-end:0" data-i18n="llmIntro">Give any AI coding assistant instant mastery over <code>docker-sync</code> flags, registry shorthands, and encrypted <code>gh</code> dispatch workflows.</p>
+        </div>
+        <div class="llm-links">
+          <a class="btn-secondary" href="./llm.txt" target="_blank" rel="noopener">/llm.txt</a>
+          <a class="btn-secondary" href="./llms.txt" target="_blank" rel="noopener">/llms.txt</a>
+        </div>
+      </div>
+
+      <div class="code-frame llm-frame">
+        <span class="copy-anchor">
+          <button type="button" class="copy-button" command="--copy" commandfor="llm-content" aria-label="Copy llm.txt AI prompt">
+            <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+          <span class="copy-tip" role="status"></span>
+        </span>
+        <pre><code id="llm-content">Loading llm.txt...</code></pre>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>MIT License · Coinwive Open Source (<a href="https://github.com/orgs/coinwive/repositories" target="_blank" rel="noopener">github.com/coinwive</a>)</span>
+      <div class="footer-links">
+        <a href="https://github.com/coinwive/docker-sync" target="_blank" rel="noopener">coinwive/docker-sync</a>
+        <a href="https://github.com/coinwive/docker-sync-site" target="_blank" rel="noopener">coinwive/docker-sync-site</a>
+        <a href="./llm.txt" target="_blank" rel="noopener">llm.txt</a>
+      </div>
+    </footer>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
