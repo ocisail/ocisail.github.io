@@ -2,24 +2,25 @@
 
 English | [简体中文](./README.zh-CN.md)
 
-Official bilingual documentation website, interactive OCI mapping & `gh` dispatch command builder, and `/llm.txt` host for **[`ocisail/ocisail`](https://github.com/ocisail/ocisail)**.
+Official website, interactive OCI target & `gh` dispatch Command Studio, and `/llms.txt` host for **[`ocisail/ocisail`](https://github.com/ocisail/ocisail)**.
 
 - **Live Website**: https://ocisail.github.io/
-- **AI Prompt (`llm.txt`)**: https://ocisail.github.io/llm.txt
+- **AI Specification (`llms.txt`)**: https://ocisail.github.io/llms.txt
 - **CLI & Action Repository**: https://github.com/ocisail/ocisail
 
-## Features
+## Stack & Highlights
 
-- **Interactive Target & Shorthand Builder**: Live client-side OCI reference parser matching `ocisail` v0.2 (`dockerhub`, `ghcr`, `swr:<region>`, `acr:<region>`, `ecr:<account>.<region>`, `gar:<location>`, custom Harbor/Registry domains) with real-time hierarchy validation and one-click copyable readable long-flag `ocisail dispatch` (`gh`), local CLI, `images.txt`, and GitHub Actions inputs.
-- **Full Bilingual Support**: Instant English / 简体中文 switching (`?lang=en` / `?lang=zh`).
-- **Zero-Dependency Static Architecture**: Pure semantic HTML, modern Baseline CSS (`light-dark()`, `@container` responsive tables, Invoker Commands progressive copy), and vanilla ES module JavaScript—deploys to GitHub Pages in seconds.
+- **Modern Developer Template Architecture**: Built with **Vite 6 + React 19 + TypeScript + Tailwind CSS v4 + Lucide Icons**, outputting content-hashed production bundles (`dist/assets/index-[hash].css` & `js`) so GitHub Pages deployments never suffer from stale browser CSS caches.
+- **Interactive OCI Command Studio**: Client-side TypeScript mirror of `ocisail` `src/reference.rs` supporting all 9 cloud registry presets, inline `=>` shorthands, hierarchy validation, and readable long-flag command generation (`gh Dispatch`, `gh-sync.sh`, `Local CLI`, `images.txt`, `Actions UI`).
+- **Zero-Reflow 8-Language Dropdown**: Top-layer Popover + CSS Anchor Positioning language switcher supporting **简体中文 (default fallback)**, **繁體中文**, **English**, **日本語**, **한국어**, **Español**, **Français**, and **Deutsch**, with automatic `navigator.languages` detection and zero layout shift.
+- **Single Standard `/llms.txt`**: Consolidated AI assistant system prompt and CLI specification served at `/llms.txt`.
 
-## Local Preview
-
-Serve the root directory with any static HTTP server:
+## Local Development
 
 ```bash
-python3 -m http.server 8080
+npm install
+npm run dev
+npm run build
 ```
 
 ## License

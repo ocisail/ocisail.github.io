@@ -1,9 +1,16 @@
-# ocisail — AI / LLM Usage Prompt & Reference (`llm.txt`)
+# ocisail — AI / LLM Usage Prompt & Reference (`llms.txt`)
 
-> Project: https://github.com/ocisail/ocisail
-> Website: https://ocisail.github.io/
-> License: MIT
-> Runtime: Rust 2024 CLI (`std` only, zero external crates) + GitHub Actions workflow (`sync.yml`) + `gh` CLI wrapper (`scripts/gh-sync.sh`)
+> Universal zero-dependency Rust CLI and GitHub Actions engine for synchronizing multi-architecture OCI container images across Docker Hub, GHCR, Quay, Harbor, Alibaba Cloud ACR, Huawei Cloud SWR, AWS ECR, Google Artifact Registry, Tencent TCR, and self-hosted registries, with ergonomic target shorthands and one-command `gh` CLI secret + workflow dispatch.
+
+- Repository: https://github.com/ocisail/ocisail
+- Official Website: https://ocisail.github.io/
+- AI Specification (`llms.txt`): https://ocisail.github.io/llms.txt
+- English Documentation: https://raw.githubusercontent.com/ocisail/ocisail/main/README.md
+- Chinese Documentation: https://raw.githubusercontent.com/ocisail/ocisail/main/README.zh-CN.md
+- License: MIT
+- Runtime: Rust 2024 CLI (`std` only, zero external crates) + GitHub Actions workflow (`sync.yml`) + `gh` CLI wrapper (`scripts/gh-sync.sh`)
+
+---
 
 ## System Prompt for AI Assistants
 

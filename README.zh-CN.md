@@ -2,22 +2,25 @@
 
 [English](./README.md) | 简体中文
 
-**[`ocisail/ocisail`](https://github.com/ocisail/ocisail)** 的官方中英双语介绍网站、交互式目标仓库简写映射与 `gh` 命令生成器，以及 `/llm.txt` AI 上下文提示词托管站点。
+**[`ocisail/ocisail`](https://github.com/ocisail/ocisail)** 官方网站、交互式目标仓库与 `gh` 加密触发命令工作台，以及 `/llms.txt` AI 上下文规范站点。
 
 - **在线官网**：https://ocisail.github.io/
-- **AI 提示词（`llm.txt`）**：https://ocisail.github.io/llm.txt
+- **AI 规范文件（`llms.txt`）**：https://ocisail.github.io/llms.txt
 - **核心工具仓库**：https://github.com/ocisail/ocisail
 
-## 站点亮点
+## 技术架构与亮点
 
-- **交互式目标仓库与简写生成器**：在浏览器端 1:1 还原 `ocisail` 的 OCI 镜像引用解析、仓库预设展开（`dockerhub`、`ghcr`、`swr:<region>`、`acr:<region>`、`ecr:...`、自定义 Harbor 域名等）与层级校验，实时生成可读长参数版 `ocisail dispatch`（`gh` 加密换仓触发）、本地 CLI、`images.txt` 规则与 GitHub Actions 表单参数。
-- **中英双语与自适应明暗主题**：支持一键切换中英文（支持 `?lang=zh` / `?lang=en`）及系统级明暗色模式。
-- **零构建依赖静态架构**：纯语义化 HTML5、现代 CSS（`light-dark()`、`@container` 响应式表格）与原生 ES Module，自动部署至 GitHub Pages。
+- **成熟现代开发者模板架构**：基于 **Vite 6 + React 19 + TypeScript + Tailwind CSS v4 + Lucide Icons** 构建，编译产出带内容哈希的静态包（`dist/assets/index-[hash].css` 与 `js`），彻底杜绝 GitHub Pages 浏览器旧缓存导致的样式错乱。
+- **交互式 OCI 命令工作台**：与核心引擎 `src/reference.rs` 1:1 对齐的解析器，支持 9 类主流仓库预设、行内 `=>` 简写、实时层级规范校验与可读长参数命令一键复制。
+- **右上角零重排 8 语种下拉切换**：基于原生 Top-Layer Popover 与 CSS Anchor Positioning 实现，自动探测用户浏览器语言并默认回退展示**简体中文**，支持**简体中文、繁體中文、English、日本語、한국어、Español、Français、Deutsch** 切换且页面零重排。
+- **统一标准 `/llms.txt`**：仅保留唯一的标准 `/llms.txt` AI 编程助手规范文件。
 
-## 本地预览
+## 本地开发与构建
 
 ```bash
-python3 -m http.server 8080
+npm install
+npm run dev
+npm run build
 ```
 
 ## 开源协议
