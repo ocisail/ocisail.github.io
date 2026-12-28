@@ -459,19 +459,63 @@ export function evaluateStudio(state: StudioDefaults) {
   const hasError = outcomes.some((o) => !o.ok);
   const firstValid = outcomes.find((o): o is ResolvedMapping => o.ok) || null;
 
+  const ghRepoFlag = state.longFlags ? "--repo" : "-R";
+  const ghFieldFlag = state.longFlags ? "--raw-field" : "-f";
+  const ghBodyFlag = state.longFlags ? "--body" : "-b";
+
   const fRepo = state.longFlags ? "--github-repo" : "-R";
   const fReg = state.longFlags ? "--registry" : "-r";
   const fNs = state.longFlags ? "--namespace" : "-n";
   const fTag = state.longFlags ? "--tag" : "-t";
   const fUser = state.longFlags ? "--username" : "-u";
 
-  const regArg = shellQuote(state.registry.trim() || "acr:cn-shanghai");
+  const rawReg = state.registry.trim() || "acr:cn-shanghai";
+  const regArg = shellQuote(rawReg);
   const nsTrim = state.namespace.trim();
   const repoTrim = state.repo.trim();
   const tagTrim = state.tag.trim();
   const username = state.username.trim() || "your-registry-user";
   const ghRepo = state.ghRepo.trim() || "ocisail/ocisail";
   const imgArgs = lines.map((l) => `  ${shellQuote(l)}`).join(" \\\n");
+  const joinedImages = lines.join("; ");
+
+  const secretUserKey =
+    state.profile === "DEFAULT"
+      ? "REGISTRY_USERNAME"
+      : `${state.profile}_USERNAME`;
+  const secretPassKey =
+    state.profile === "DEFAULT"
+      ? "REGISTRY_PASSWORD"
+      : `${state.profile}_PASSWORD`;
+
+  const ghWorkflowFields = [
+    `  ${ghFieldFlag} ${shellQuote(`registry=${rawReg}`)}`,
+    nsTrim ? `  ${ghFieldFlag} ${shellQuote(`namespace=${nsTrim}`)}` : null,
+    repoTrim ? `  ${ghFieldFlag} ${shellQuote(`repository=${repoTrim}`)}` : null,
+    tagTrim ? `  ${ghFieldFlag} ${shellQuote(`tag=${tagTrim}`)}` : null,
+    state.naming !== "auto"
+      ? `  ${ghFieldFlag} naming=${state.naming}`
+      : null,
+    state.profile !== "DEFAULT"
+      ? `  ${ghFieldFlag} secret_profile=${state.profile}`
+      : null,
+    joinedImages
+      ? `  ${ghFieldFlag} ${shellQuote(`images=${joinedImages}`)}`
+      : null,
+  ].filter(Boolean) as string[];
+
+  const ghCmd = [
+    `# 1. Encrypted GitHub Secrets (run once or when rotating credentials)`,
+    `gh secret set ${secretUserKey} ${ghRepoFlag} ${shellQuote(ghRepo)} ${ghBodyFlag} ${shellQuote(username)}`,
+    `gh secret set ${secretPassKey} ${ghRepoFlag} ${shellQuote(ghRepo)} ${ghBodyFlag} '<YOUR_PASSWORD>'`,
+    ``,
+    `# 2. Trigger GitHub Actions cloud sync (zero local download / zero local Docker)`,
+    `gh workflow run sync.yml \\`,
+    `  ${ghRepoFlag} ${shellQuote(ghRepo)}${ghWorkflowFields.length > 0 ? ` \\\n${ghWorkflowFields.join(" \\\n")}` : ""}`,
+    ``,
+    `# 3. Optional: watch live cloud logs`,
+    `gh run watch ${ghRepoFlag} ${shellQuote(ghRepo)}`,
+  ].join("\n");
 
   const commonFlags = [
     `  ${fReg} ${regArg}`,
@@ -484,20 +528,8 @@ export function evaluateStudio(state: StudioDefaults) {
   const profileLine =
     state.profile !== "DEFAULT" ? `  --profile ${state.profile} \\` : null;
 
-  const ghCmd = [
-    `printf '%s' "$REGISTRY_PASSWORD" | ocisail dispatch \\`,
-    `  ${fRepo} ${shellQuote(ghRepo)} \\`,
-    ...commonFlags.map((f) => `${f} \\`),
-    profileLine,
-    `  ${fUser} ${shellQuote(username)} \\`,
-    `  --password-stdin \\`,
-    `  --watch${imgArgs ? ` \\\n${imgArgs}` : ""}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
   const shCmd = [
-    `printf '%s' "$REGISTRY_PASSWORD" | ./scripts/gh-sync.sh \\`,
+    `printf '%s' "$REGISTRY_PASSWORD" | ocisail dispatch \\`,
     `  ${fRepo} ${shellQuote(ghRepo)} \\`,
     ...commonFlags.map((f) => `${f} \\`),
     profileLine,

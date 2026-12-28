@@ -51,14 +51,30 @@ export function CommandStudio({
   });
 
   const tabList: { key: OutputTabKey; label: string; headerFile: string }[] = [
-    { key: "gh", label: t.tabGh, headerFile: "terminal · ocisail dispatch" },
-    { key: "sh", label: t.tabSh, headerFile: "terminal · scripts/gh-sync.sh" },
-    { key: "cli", label: t.tabCli, headerFile: "terminal · ocisail sync" },
-    { key: "file", label: t.tabFile, headerFile: "images.txt" },
+    {
+      key: "gh",
+      label: t.tabGh,
+      headerFile: "terminal · gh workflow run (zero local download)",
+    },
     {
       key: "ui",
       label: t.tabUi,
-      headerFile: ".github/workflows/sync.yml · inputs",
+      headerFile: ".github/workflows/sync.yml · workflow_dispatch",
+    },
+    {
+      key: "file",
+      label: t.tabFile,
+      headerFile: "images.txt · GitHub repository batch list",
+    },
+    {
+      key: "sh",
+      label: t.tabSh,
+      headerFile: "optional CLI · ocisail dispatch",
+    },
+    {
+      key: "cli",
+      label: t.tabCli,
+      headerFile: "optional self-hosted · ocisail sync",
     },
   ];
 

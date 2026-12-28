@@ -36,7 +36,7 @@ function renderLine(line: string): ReactNode {
 
   // Shell / CLI 词法高亮
   const tokenRegex =
-    /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|--[a-z0-9-]+|-[Rrnputf]\b|\b(?:printf|ocisail|cargo|dispatch|sync|plan|install)\b|\|\s*|\\$|=>)/g;
+    /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|--[a-z0-9-]+|-[Rrnputfb]\b|\b(?:gh|secret|set|workflow|run|watch|repo|fork|printf|ocisail|cargo|dispatch|sync|plan|install)\b|&&|\|\s*|\\$|=>)/g;
 
   const parts: ReactNode[] = [];
   let lastIndex = 0;
@@ -48,7 +48,7 @@ function renderLine(line: string): ReactNode {
       parts.push(line.slice(lastIndex, match.index));
     }
     const token = match[0];
-    if (token.startsWith("--") || /^-[Rrnputf]$/.test(token)) {
+    if (token.startsWith("--") || /^-[Rrnputfb]$/.test(token)) {
       parts.push(
         <span key={k++} className="text-sky-300">
           {token}
@@ -61,7 +61,9 @@ function renderLine(line: string): ReactNode {
         </span>,
       );
     } else if (
-      /^(printf|ocisail|cargo|dispatch|sync|plan|install)$/.test(token)
+      /^(gh|secret|set|workflow|run|watch|repo|fork|printf|ocisail|cargo|dispatch|sync|plan|install)$/.test(
+        token,
+      )
     ) {
       parts.push(
         <span key={k++} className="font-semibold text-emerald-300">

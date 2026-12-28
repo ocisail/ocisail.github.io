@@ -28,9 +28,10 @@ interface HeroProps {
 
 const QUICK_SNIPPETS = {
   dispatch:
-    "ocisail dispatch --github-repo ocisail/ocisail --registry acr:cn-shanghai --namespace online --naming leaf --profile ALIYUN --watch registry.k8s.io/kubectl:v1.32.0",
-  plan: "ocisail plan --registry acr:cn-shanghai --namespace online --naming leaf registry.k8s.io/kubectl:v1.32.0 apache/kafka:4.4.0",
-  install: "cargo install --git https://github.com/ocisail/ocisail.git",
+    "gh workflow run sync.yml --repo ocisail/ocisail --raw-field registry=acr:cn-shanghai --raw-field namespace=online --raw-field naming=leaf --raw-field secret_profile=ALIYUN --raw-field images=registry.k8s.io/kubectl:v1.32.0",
+  plan:
+    "gh secret set ALIYUN_USERNAME --repo ocisail/ocisail --body '<USER>' && gh secret set ALIYUN_PASSWORD --repo ocisail/ocisail --body '<PASSWORD>'",
+  install: "gh repo fork ocisail/ocisail --clone=false",
 } as const;
 
 // 首屏分栏英雄区：左侧清晰标题 + 零遮挡快捷命令栏，右侧实时联动的多架构终端遥测窗口
@@ -228,27 +229,32 @@ export function Hero({
                     <span className="select-none text-sky-400">$</span>
                     <div className="min-w-0 break-all leading-relaxed">
                       <span className="font-semibold text-emerald-300">
-                        ocisail dispatch
+                        gh workflow run
                       </span>{" "}
-                      <span className="text-sky-300">--registry</span>{" "}
+                      <span className="text-slate-200">sync.yml</span>{" "}
+                      <span className="text-sky-300">--repo</span>{" "}
                       <span className="text-amber-300">
-                        {studioState.registry || "acr:cn-shanghai"}
+                        {studioState.ghRepo || "ocisail/ocisail"}
+                      </span>{" "}
+                      <span className="text-sky-300">--raw-field</span>{" "}
+                      <span className="text-amber-300">
+                        registry={studioState.registry || "acr:cn-shanghai"}
                       </span>{" "}
                       {studioState.namespace ? (
                         <>
-                          <span className="text-sky-300">--namespace</span>{" "}
+                          <span className="text-sky-300">--raw-field</span>{" "}
                           <span className="text-amber-300">
-                            {studioState.namespace}
+                            namespace={studioState.namespace}
                           </span>{" "}
                         </>
                       ) : null}
-                      <span className="text-sky-300">--naming</span>{" "}
+                      <span className="text-sky-300">--raw-field</span>{" "}
                       <span className="text-slate-200">
-                        {studioState.naming}
+                        naming={studioState.naming}
                       </span>{" "}
-                      <span className="text-sky-300">--profile</span>{" "}
+                      <span className="text-sky-300">--raw-field</span>{" "}
                       <span className="text-slate-200">
-                        {studioState.profile}
+                        secret_profile={studioState.profile}
                       </span>
                     </div>
                   </div>

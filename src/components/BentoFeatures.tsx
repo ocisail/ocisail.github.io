@@ -46,20 +46,10 @@ export function BentoFeatures({ t }: { t: TranslationDict }) {
 
             <div className="grid grid-cols-1 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5 font-mono text-xs sm:grid-cols-[1fr_auto_1fr_auto_1fr]">
               <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
-                <div className="text-[11px] text-[var(--ink-muted)]">01 · Local</div>
-                <div className="mt-0.5 font-semibold text-[var(--ink-primary)]">
-                  OCI Pre-check
-                </div>
-              </div>
-              <ArrowRight
-                className="mx-auto hidden h-4 w-4 text-[var(--ink-muted)] sm:block"
-                aria-hidden="true"
-              />
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
                 <div className="text-[11px] text-[var(--ink-muted)]">
-                  02 · LibSodium
+                  01 · Zero-Install
                 </div>
-                <div className="mt-0.5 font-semibold text-[var(--accent-brand)]">
+                <div className="mt-0.5 font-semibold text-[var(--ink-primary)]">
                   gh secret set
                 </div>
               </div>
@@ -69,10 +59,22 @@ export function BentoFeatures({ t }: { t: TranslationDict }) {
               />
               <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
                 <div className="text-[11px] text-[var(--ink-muted)]">
-                  03 · Actions
+                  02 · Cloud Trigger
+                </div>
+                <div className="mt-0.5 font-semibold text-[var(--accent-brand)]">
+                  gh workflow run
+                </div>
+              </div>
+              <ArrowRight
+                className="mx-auto hidden h-4 w-4 text-[var(--ink-muted)] sm:block"
+                aria-hidden="true"
+              />
+              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
+                <div className="text-[11px] text-[var(--ink-muted)]">
+                  03 · GitHub Actions
                 </div>
                 <div className="mt-0.5 font-semibold text-[var(--ok-ink)]">
-                  password-stdin
+                  multi-arch push
                 </div>
               </div>
             </div>
