@@ -361,10 +361,11 @@ export function CommandStudio({
                     id="studio-ghrepo"
                     type="text"
                     value={state.ghRepo}
+                    placeholder={t.phGhRepo}
                     spellCheck={false}
                     autoComplete="off"
                     onChange={(e) => onChange({ ghRepo: e.target.value })}
-                    className="h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono text-xs text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
+                    className="h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 font-mono text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors hover:border-[var(--border-strong)]"
                   />
                 </div>
               </div>

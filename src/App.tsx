@@ -30,7 +30,7 @@ export function App() {
     repo: "",
     tag: "",
     username: "your-registry-user",
-    ghRepo: "ocisail/ocisail",
+    ghRepo: "",
     imagesText: STUDIO_PRESETS[0].imagesText,
     longFlags: true,
   }));

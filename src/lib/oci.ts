@@ -461,6 +461,8 @@ export function evaluateStudio(state: StudioDefaults) {
 
   const ghRepoFlag = state.longFlags ? "--repo" : "-R";
   const ghFieldFlag = state.longFlags ? "--raw-field" : "-f";
+  const ghTypedFieldFlag = state.longFlags ? "--field" : "-F";
+  const ghMethodFlag = state.longFlags ? "--method" : "-X";
   const ghBodyFlag = state.longFlags ? "--body" : "-b";
 
   const fRepo = state.longFlags ? "--github-repo" : "-R";
@@ -475,7 +477,12 @@ export function evaluateStudio(state: StudioDefaults) {
   const repoTrim = state.repo.trim();
   const tagTrim = state.tag.trim();
   const username = state.username.trim() || "your-registry-user";
-  const ghRepo = state.ghRepo.trim() || "ocisail/ocisail";
+  const customGhRepo = state.ghRepo.trim();
+  const useAutoFork = customGhRepo.length === 0;
+  const ghRepoRef = useAutoFork ? '"$GH_REPO"' : shellQuote(customGhRepo);
+  const shRepoRef = useAutoFork
+    ? '"$(gh api user --jq .login)/ocisail"'
+    : shellQuote(customGhRepo);
   const imgArgs = lines.map((l) => `  ${shellQuote(l)}`).join(" \\\n");
   const joinedImages = lines.join("; ");
 
@@ -504,17 +511,30 @@ export function evaluateStudio(state: StudioDefaults) {
       : null,
   ].filter(Boolean) as string[];
 
+  const forkHeaderLines = useAutoFork
+    ? [
+        `GH_REPO="$(gh api user --jq .login)/ocisail"`,
+        ``,
+        `# 0. First-time setup: cloud-fork to your GitHub account & enable Actions (run once)`,
+        `gh repo fork ocisail/ocisail --clone=false --remote=false`,
+        `gh api ${ghMethodFlag} PUT "repos/$GH_REPO/actions/permissions" ${ghTypedFieldFlag} enabled=true`,
+        `gh workflow enable sync.yml ${ghRepoFlag} "$GH_REPO"`,
+        ``,
+      ]
+    : [];
+
   const ghCmd = [
-    `# 1. Encrypted GitHub Secrets (run once or when rotating credentials)`,
-    `gh secret set ${secretUserKey} ${ghRepoFlag} ${shellQuote(ghRepo)} ${ghBodyFlag} ${shellQuote(username)}`,
-    `gh secret set ${secretPassKey} ${ghRepoFlag} ${shellQuote(ghRepo)} ${ghBodyFlag} '<YOUR_PASSWORD>'`,
+    ...forkHeaderLines,
+    `# 1. Save encrypted GitHub Secrets in your repo (run once or when rotating)`,
+    `gh secret set ${secretUserKey} ${ghRepoFlag} ${ghRepoRef} ${ghBodyFlag} ${shellQuote(username)}`,
+    `gh secret set ${secretPassKey} ${ghRepoFlag} ${ghRepoRef} ${ghBodyFlag} '<YOUR_PASSWORD>'`,
     ``,
-    `# 2. Trigger GitHub Actions cloud sync (zero local download / zero local Docker)`,
+    `# 2. Trigger GitHub Actions cloud sync (daily command — zero local download)`,
     `gh workflow run sync.yml \\`,
-    `  ${ghRepoFlag} ${shellQuote(ghRepo)}${ghWorkflowFields.length > 0 ? ` \\\n${ghWorkflowFields.join(" \\\n")}` : ""}`,
+    `  ${ghRepoFlag} ${ghRepoRef}${ghWorkflowFields.length > 0 ? ` \\\n${ghWorkflowFields.join(" \\\n")}` : ""}`,
     ``,
     `# 3. Optional: watch live cloud logs`,
-    `gh run watch ${ghRepoFlag} ${shellQuote(ghRepo)}`,
+    `gh run watch ${ghRepoFlag} ${ghRepoRef}`,
   ].join("\n");
 
   const commonFlags = [
@@ -530,7 +550,7 @@ export function evaluateStudio(state: StudioDefaults) {
 
   const shCmd = [
     `printf '%s' "$REGISTRY_PASSWORD" | ocisail dispatch \\`,
-    `  ${fRepo} ${shellQuote(ghRepo)} \\`,
+    `  ${fRepo} ${shRepoRef} \\`,
     ...commonFlags.map((f) => `${f} \\`),
     profileLine,
     `  ${fUser} ${shellQuote(username)} \\`,

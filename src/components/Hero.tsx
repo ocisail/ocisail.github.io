@@ -27,11 +27,12 @@ interface HeroProps {
 }
 
 const QUICK_SNIPPETS = {
-  dispatch:
-    "gh workflow run sync.yml --repo ocisail/ocisail --raw-field registry=acr:cn-shanghai --raw-field namespace=online --raw-field naming=leaf --raw-field secret_profile=ALIYUN --raw-field images=registry.k8s.io/kubectl:v1.32.0",
+  install:
+    'GH_REPO="$(gh api user --jq .login)/ocisail" && gh repo fork ocisail/ocisail --clone=false --remote=false && gh api --method PUT "repos/$GH_REPO/actions/permissions" --field enabled=true && gh workflow enable sync.yml --repo "$GH_REPO"',
   plan:
-    "gh secret set ALIYUN_USERNAME --repo ocisail/ocisail --body '<USER>' && gh secret set ALIYUN_PASSWORD --repo ocisail/ocisail --body '<PASSWORD>'",
-  install: "gh repo fork ocisail/ocisail --clone=false",
+    'GH_REPO="$(gh api user --jq .login)/ocisail" && gh secret set ALIYUN_USERNAME --repo "$GH_REPO" --body \'<USER>\' && gh secret set ALIYUN_PASSWORD --repo "$GH_REPO" --body \'<PASSWORD>\'',
+  dispatch:
+    'gh workflow run sync.yml --repo "$(gh api user --jq .login)/ocisail" --raw-field registry=acr:cn-shanghai --raw-field namespace=online --raw-field naming=leaf --raw-field secret_profile=ALIYUN --raw-field images=registry.k8s.io/kubectl:v1.32.0',
 } as const;
 
 // 首屏分栏英雄区：左侧清晰标题 + 零遮挡快捷命令栏，右侧实时联动的多架构终端遥测窗口
@@ -43,7 +44,7 @@ export function Hero({
   onSelectPreset,
 }: HeroProps) {
   const [quickMode, setQuickMode] =
-    useState<keyof typeof QUICK_SNIPPETS>("dispatch");
+    useState<keyof typeof QUICK_SNIPPETS>("install");
 
   const activeSource = firstValid?.source || "registry.k8s.io/kubectl:v1.32.0";
   const activeTarget =
@@ -51,6 +52,8 @@ export function Hero({
     "registry.cn-shanghai.aliyuncs.com/online/kubectl:v1.32.0";
   const activeDomain =
     firstValid?.registry || "registry.cn-shanghai.aliyuncs.com";
+  const activeGhRepo =
+    studioState.ghRepo.trim() || "$(gh api user --jq .login)/ocisail";
 
   return (
     <section
@@ -119,9 +122,9 @@ export function Hero({
                 >
                   {(
                     [
-                      ["dispatch", t.quickDispatch],
-                      ["plan", t.quickPlan],
                       ["install", t.quickInstall],
+                      ["plan", t.quickPlan],
+                      ["dispatch", t.quickDispatch],
                     ] as const
                   ).map(([key, label]) => {
                     const active = quickMode === key;
@@ -234,7 +237,7 @@ export function Hero({
                       <span className="text-slate-200">sync.yml</span>{" "}
                       <span className="text-sky-300">--repo</span>{" "}
                       <span className="text-amber-300">
-                        {studioState.ghRepo || "ocisail/ocisail"}
+                        &quot;{activeGhRepo}&quot;
                       </span>{" "}
                       <span className="text-sky-300">--raw-field</span>{" "}
                       <span className="text-amber-300">
@@ -322,7 +325,7 @@ export function Hero({
                     {activeTarget}
                   </div>
                   <div className="truncate text-[11px] text-slate-400">
-                    host: {activeDomain} · repo: {studioState.ghRepo}
+                    host: {activeDomain} · repo: {activeGhRepo}
                   </div>
                 </div>
               </div>
