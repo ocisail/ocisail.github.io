@@ -36,7 +36,7 @@ function renderLine(line: string): ReactNode {
 
   // Shell / CLI 词法高亮
   const tokenRegex =
-    /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|--[a-z0-9-]+(?:=[a-z]+)?|-[RrnputfbFX]\b|\b(?:gh|api|secret|set|workflow|enable|run|watch|repo|fork|printf|ocisail|cargo|dispatch|sync|plan|install)\b|&&|\|\s*|\\$|=>)/g;
+    /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|--[a-z0-9-]+(?:=[a-z]+)?|-[RrnputfbFX]\b|-[a-zA-Z]{2,6}\b|\b(?:curl|sh|gh|api|secret|set|workflow|enable|run|watch|repo|fork|printf|ocisail|cargo|dispatch|sync|plan|install)\b|&&|\|\s*|\\$|=>)/g;
 
   const parts: ReactNode[] = [];
   let lastIndex = 0;
@@ -48,7 +48,11 @@ function renderLine(line: string): ReactNode {
       parts.push(line.slice(lastIndex, match.index));
     }
     const token = match[0];
-    if (token.startsWith("--") || /^-[RrnputfbFX]$/.test(token)) {
+    if (
+      token.startsWith("--") ||
+      /^-[RrnputfbFX]$/.test(token) ||
+      /^-[a-zA-Z]{2,6}$/.test(token)
+    ) {
       parts.push(
         <span key={k++} className="text-sky-300">
           {token}
@@ -61,7 +65,7 @@ function renderLine(line: string): ReactNode {
         </span>,
       );
     } else if (
-      /^(gh|api|secret|set|workflow|enable|run|watch|repo|fork|printf|ocisail|cargo|dispatch|sync|plan|install)$/.test(
+      /^(curl|sh|gh|api|secret|set|workflow|enable|run|watch|repo|fork|printf|ocisail|cargo|dispatch|sync|plan|install)$/.test(
         token,
       )
     ) {

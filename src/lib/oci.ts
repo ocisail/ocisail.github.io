@@ -480,9 +480,6 @@ export function evaluateStudio(state: StudioDefaults) {
   const customGhRepo = state.ghRepo.trim();
   const useAutoFork = customGhRepo.length === 0;
   const ghRepoRef = useAutoFork ? '"$GH_REPO"' : shellQuote(customGhRepo);
-  const shRepoRef = useAutoFork
-    ? '"$(gh api user --jq .login)/ocisail"'
-    : shellQuote(customGhRepo);
   const imgArgs = lines.map((l) => `  ${shellQuote(l)}`).join(" \\\n");
   const joinedImages = lines.join("; ");
 
@@ -547,20 +544,27 @@ export function evaluateStudio(state: StudioDefaults) {
 
   const profileLine =
     state.profile !== "DEFAULT" ? `  --profile ${state.profile} \\` : null;
+  const dispatchRepoLine = customGhRepo
+    ? `  ${fRepo} ${shellQuote(customGhRepo)} \\`
+    : null;
 
   const shCmd = [
+    `# One-line binary install (no Rust & no local Docker required):`,
+    `# curl -fsSL https://ocisail.github.io/install.sh | sh`,
+    ``,
     `printf '%s' "$REGISTRY_PASSWORD" | ocisail dispatch \\`,
-    `  ${fRepo} ${shRepoRef} \\`,
+    dispatchRepoLine,
     ...commonFlags.map((f) => `${f} \\`),
     profileLine,
     `  ${fUser} ${shellQuote(username)} \\`,
     `  --password-stdin \\`,
     `  --watch${imgArgs ? ` \\\n${imgArgs}` : ""}`,
   ]
-    .filter(Boolean)
+    .filter((line) => line !== null)
     .join("\n");
 
   const cliCmd = [
+    `# Direct multi-arch binary transfer (for servers / intranet nodes WITH Docker):`,
     `printf '%s' "$REGISTRY_PASSWORD" | ocisail sync \\`,
     ...commonFlags.map((f) => `${f} \\`),
     `  ${fUser} ${shellQuote(username)} \\`,
